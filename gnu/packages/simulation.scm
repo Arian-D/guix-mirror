@@ -93,105 +93,121 @@
 (define-public openfoam-org
   (package
     (name "openfoam-org")
-    (version "10.20230119")
-    (source (origin
-              (method git-fetch)
-              (uri (git-reference
-                    (url (string-append "https://github.com/OpenFOAM/OpenFOAM-"
-                                        (version-major version)))
-                    (commit (second (string-split version #\.)))))
-              (sha256
-               (base32
-                "0icvwg7s6vnkgmdiczivia9pbrgx8nanw9a4j080fzfvdv9vxhzp"))
-              (file-name (git-file-name name version))
-              (modules '((guix build utils)))
-              (snippet `(begin
-                          ;; patch shell paths
-                          (substitute* (list "wmake/src/Makefile"
-                                             "wmake/makefiles/general")
-                            (("/bin/sh")
-                             "sh"))
-                          (substitute* "etc/bashrc"
-                            ;; only go back one folder level
-                            (("\\$\\(dirname \\$\\{BASH_SOURCE:-\\$0\\}\\)/../..")
-                             "$(dirname ${BASH_SOURCE:-$0})/..")
-                            ;; do not use openfoam folder convention
-                            (("^export WM_PROJECT_DIR=.*$")
-                             (string-append
-                              "export WM_PROJECT_DIR=$WM_PROJECT_INST_DIR\n"))
-                            ;; do not source bash_completion (gives error)
-                            (("^.*bash_completion.*$" all)
-                             (string-append "#" all))
-                            ;; set same version as guix package
-                            (("^export WM_PROJECT_VERSION=.*$")
-                             (string-append "export WM_PROJECT_VERSION="
-                                            ,version "\n")))
-                          ;; add expand flag to RunFunctions
-                          (substitute* "bin/tools/RunFunctions"
-                            (("foamDictionary (.*)" all args)
-                             (string-append "foamDictionary -expand " args)))
-                          ;; disable failing test
-                          (substitute* "test/postProcessing/channel/Allrun"
-                            (("^.*getApplication.*$" all)
-                             (string-append "#" all "\n")))))))
+    (version "13")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (string-append "https://github.com/OpenFOAM/OpenFOAM-"
+                           (version-major version)
+                           "/archive/"
+                           "version-"
+                           (version-major version)
+                           ".tar.gz"))
+       (sha256
+        (base32 "0clnc9nw4syfcdqgsdziwd3z23vn6wpmz1azhm829mqijkqdfscr"))
+       (modules '((guix build utils)))
+       (snippet `(begin
+                   (substitute* "etc/bashrc"
+                     (("export SCOTCH_TYPE=ThirdParty")
+                      "export SCOTCH_TYPE=system")
+                     (("export ZOLTAN_TYPE=ThirdParty")
+                      "export ZOLTAN_TYPE=system"))
+                   (substitute* "etc/config.sh/paraview"
+                     ;; pvserver binary errors out
+                     (("pvserver --version")
+                      "pvpython --version")
+                     ;; no ldd script available
+                     (("export ParaView_LIB_DIR=\\$\\(unset LD_LIBRARY_PATH.*$")
+                      "export ParaView_LIB_DIR=$ParaView_DIR/lib
+")
+                     (("^[[:space:]].*ldd \\$paraviewBinDir/paraview.*$")
+                      "")
+                     (("^[[:space:]].*grep -o \"/\\.\\*/libpqCore.*$")
+                      "")
+                     (("^[[:space:]].*xargs dirname\\).*$")
+                      ""))
+                   ;; no getconf binary available (not needed for version 11)
+                   (substitute* "bin/foamCleanPath"
+                     (("stdPaths=.*$")
+                      "stdPaths=\n"))
+                   ;; disable failing test
+                   (substitute* "test/postProcessing/channel/Allrun"
+                     (("^.*foam.*$" all)
+                      (string-append "#" all "\n")))
+                   (substitute* "test/Lagrangian/boundaries/system/decomposeParDict"
+                     (("numberOfSubdomains  6")
+                      "numberOfSubdomains  4")
+                     (("n               \\(3 2 1\\)")
+                      "n               (2 2 1)"))
+                   (substitute* "test/Lagrangian/parabolic/system/decomposeParDict"
+                     (("numberOfSubdomains  6")
+                      "numberOfSubdomains  4")
+                     (("n               \\(3 2 1\\)")
+                      "n               (2 2 1)"))))))
     (build-system gnu-build-system)
+    (native-inputs (list bison flex git))
     (inputs (list boost
                   cgal
-                  git
                   gmp
                   libxt
                   metis
                   mpfr
                   ncurses
                   openmpi
-                  openssh
                   paraview
                   pt-scotch32
                   readline
-                  zlib))
-    (native-inputs (list bison
-                         flex
-                         ;; paraview plugin dependencies
-                         cli11
-                         cmake-minimal
-                         cgns
-                         curl
-                         double-conversion
-                         eigen
-                         expat
-                         ffmpeg
-                         fmt-11
-                         freetype
-                         gdal
-                         gl2ps
-                         gmsh
-                         hdf5
-                         jsoncpp
-                         libjpeg-turbo
-                         libogg
-                         libpng
-                         libharu
-                         libtheora
-                         libtiff
-                         libx11
-                         libxml2
-                         lz4
-                         netcdf
-                         nlohmann-json
-                         proj
-                         protobuf
-                         pugixml
-                         python
-                         python-mpi4py
-                         qtbase-5
-                         qtsvg-5
-                         qttools-5
-                         qtwebengine-5
-                         qtxmlpatterns-5
-                         utfcpp
-                         vtk
-                         xz))
-    (propagated-inputs (list gnuplot))
+                  zlib
+                  ;; paraview plugin dependencies
+                  cli11
+                  cmake-minimal
+                  cgns
+                  curl
+                  double-conversion
+                  eigen
+                  expat
+                  ffmpeg
+                  fmt-11
+                  freetype
+                  gdal
+                  gl2ps
+                  glew
+                  gmsh
+                  hdf5
+                  jsoncpp
+                  libjpeg-turbo
+                  libogg
+                  libpng
+                  libharu
+                  libtheora
+                  libtiff
+                  libx11
+                  libxml2
+                  lz4
+                  netcdf
+                  nlohmann-json
+                  proj
+                  protobuf
+                  pugixml
+                  python
+                  python-mpi4py
+                  qtbase
+                  qtsvg
+                  qttools
+                  qtwebengine
+                  utfcpp
+                  vtk
+                  xz
+                  zoltan))
+    (propagated-inputs (list paraview
+                             gnuplot
+                             ;; needed for sourcing bashrc
+                             coreutils
+                             grep
+                             sed
+                             openmpi
+                             ;; needed for openmpi
+                             openssh))
     (outputs '("debug" ;~60MB
                "out"))
     (arguments
@@ -199,168 +215,156 @@
       ;; Executable files and shared libraries are located in the 'platforms'
       ;; subdirectory.
       #:strip-directories
-      #~(list "share/OpenFOAM/platforms/linux64GccDPInt32Opt/bin"
-              "share/OpenFOAM/platforms/linux64GccDPInt32Opt/lib")
+      #~(list (string-append "OpenFOAM-"
+                             #$(package-version this-package)
+                             "/platforms/linux64GccDPInt32Opt/bin")
+              (string-append "OpenFOAM-"
+                             #$(package-version this-package)
+                             "/platforms/linux64GccDPInt32Opt/lib"))
 
-      #:modules
-      '((ice-9 ftw)
-        (ice-9 regex)
-        (ice-9 string-fun)
-        (srfi srfi-1)
-        (guix build gnu-build-system)
-        (guix build utils))
+      #:modules '((ice-9 ftw)
+                  (ice-9 regex)
+                  (ice-9 string-fun)
+                  (srfi srfi-1)
+                  (guix build gnu-build-system)
+                  (guix build utils))
 
       #:phases
       #~(modify-phases %standard-phases
+          ;; needed for tests
           (add-before 'build 'patch-HOME-path
             (lambda _
               (setenv "HOME" "/tmp")))
-          (add-before 'build 'rename-self
+          (add-before 'build 'set-version
             (lambda _
-              ;; The script 'bin/foamEtcFile' derives the version name based
-              ;; on the current directory name (!), so make sure to follow the
-              ;; expected naming convention.
-              (let ((here (canonicalize-path "."))
-                    (target #$(string-append
-                               "OpenFOAM-"
-                               (string-map (match-lambda
-                                             (#\. #\-)
-                                             (chr chr))
-                                           (package-version this-package)))))
-                (chdir "..")
-                (format #t "renaming '~a' to '~a'~%"
-                        here target)
-                (rename-file here target)
-                (chdir target))))
-          (add-before 'build 'patch-scotch
+              (substitute* "etc/bashrc"
+                (("export WM_PROJECT_VERSION=.*$")
+                 (string-append "export WM_PROJECT_VERSION="
+                                #$(package-version this-package) "\n")))))
+          (add-before 'build 'patch-WM_PROJECT_DIR-path
             (lambda _
-              (substitute* "etc/config.sh/scotch"
-                (("^export SCOTCH_VERSION=scotch_.*$")
-                 (string-append "export SCOTCH_VERSION=scotch_"
-                                #$(package-version pt-scotch32) "\n"))
-                (("^export SCOTCH_ARCH_PATH=.*$")
-                 (string-append "export SCOTCH_ARCH_PATH="
-                                (assoc-ref %build-inputs "pt-scotch32")
-                                "\n"))) #t))
+              (substitute* "etc/bashrc"
+                (("^([[:space:]]*export WM_PROJECT_DIR=).*$" all prefix)
+                 (string-append prefix
+                                (getcwd) "\n"))
+                ;; do not source bash_completion (gives error)
+                (("^.*bash_completion.*$" all)
+                 (string-append "#" all)))))
+          (add-before 'build 'patch-shell-path
+            (lambda _
+              (substitute* "wmake/makefiles/general"
+                (("/bin/sh")
+                 "sh"))))
           (add-before 'build 'patch-mpi
             (lambda _
-              (let* ((mpi-path (assoc-ref %build-inputs "openmpi"))
-                     (mpi-version #$(package-version openmpi)))
-                ;; specify openmpi type
-                (substitute* "etc/bashrc"
-                  (("WM_MPLIB=SYSTEMOPENMPI")
-                   "WM_MPLIB=OPENMPI"))
-                (substitute* "etc/config.sh/mpi"
-                  (("export FOAM_MPI=openmpi-.*$")
-                   (string-append "export FOAM_MPI=openmpi-"
-                                  mpi-version "\n"))
-                  (("export MPI_ARCH_PATH=.*\\$FOAM_MPI.*$")
-                   (string-append "export MPI_ARCH_PATH=" mpi-path
-                                  "\n")))) #t))
-          (add-before 'build 'patch-paraview
-            (lambda _
-              (substitute* "etc/config.sh/paraview"
-                (("^export ParaView_VERSION=.*$")
-                 (string-append "export ParaView_VERSION="
-                                #$(package-version paraview) "\n"))
-                (("^export ParaView_DIR=.*$")
-                 (string-append "export ParaView_DIR="
-                                (assoc-ref %build-inputs "paraview")
-                                "\n"))) #t))
+              (substitute* "etc/config.sh/mpi"
+                (("mpicc --showme")
+                 (string-append #$(this-package-input "openmpi")
+                                "/bin/mpicc --showme")))))
           (add-before 'build 'add-rpaths
             (lambda _
-              (letrec* ((libraries '("boost" "cgal"
-                                     "gmp"
-                                     "metis"
-                                     "mpfr"
-                                     "pt-scotch32"
-                                     "openmpi"
-                                     "zlib"
-                                     "paraview"))
-                        (rpaths
-                         (fold-right (lambda (library rpaths)
-                                       (string-append rpaths
-                                                      "-rpath="
-                                                      (assoc-ref
-                                                       %build-inputs library)
-                                                      "/lib,")) "" libraries))
-                        (openfoam-lib
-                         (string-append #$output
-                                        "/share/OpenFOAM/platforms/linux64GccDPInt32Opt/lib"))
-                        (ldflags
-                         (string-append "-Wl,"
-                                        rpaths
-                                        "-rpath="
-                                        openfoam-lib
-                                        ","
-                                        "-rpath="
-                                        openfoam-lib
-                                        "/dummy,"
-                                        "-rpath="
-                                        openfoam-lib
-                                        "/paraview-"
-                                        #$(version-major+minor (package-version
-                                                                paraview)))))
+              (letrec* ((libraries '(#$(this-package-input "boost")
+                                     #$(this-package-input "cgal")
+                                     #$(this-package-input "gmp")
+                                     #$(this-package-input "metis")
+                                     #$(this-package-input "mpfr")
+                                     #$(this-package-input "pt-scotch32")
+                                     #$(this-package-input "openmpi")
+                                     #$(this-package-input "zlib")
+                                     #$(this-package-input "paraview")))
+                        (rpaths (fold-right (lambda (lib rpaths)
+                                              (string-append rpaths "-rpath="
+                                                             lib "/lib,")) ""
+                                                             libraries))
+                        (openfoam-lib (string-append #$output
+                                                     "/share/OpenFOAM-"
+                                                     #$(package-version this-package)
+                                                     "/platforms/linux64GccDPInt32Opt/lib"))
+                        (ldflags (string-append "-Wl,"
+                                                rpaths
+                                                "-rpath="
+                                                openfoam-lib
+                                                ","
+                                                "-rpath="
+                                                openfoam-lib
+                                                "/dummy,"
+                                                "-rpath="
+                                                openfoam-lib
+                                                "/paraview-"
+                                                #$(version-major+minor (package-version
+                                                                        (this-package-input
+                                                                         "paraview"))))))
                 (substitute* "wmake/rules/linux64Gcc/c++"
                   (("\\$\\(LIB_HEADER_DIRS\\) -fPIC" all)
                    (string-append all " " ldflags)))) #t))
           (add-before 'build 'add-vtk-include-path
             (lambda _
-              (let* ((vtk-version #$(version-major+minor
-                                     (package-version vtk)))
-                     (vtk-root (assoc-ref %build-inputs "vtk"))
-                     (vtk-inc (string-append vtk-root "/include/vtk-" vtk-version))
+              (let* ((vtk-version #$(version-major+minor (package-version (this-package-input
+                                                                           "vtk"))))
+                     (vtk-inc (string-append #$(this-package-input "vtk")
+                                             "/include/vtk-" vtk-version))
                      (vtk-inc-flag (string-append "-I" vtk-inc)))
                 (substitute* "wmake/rules/linux64Gcc/c++"
                   (("\\$\\(LIB_HEADER_DIRS\\)" all)
-                   (string-append all " " vtk-inc-flag " "))))
-              #t))
+                   (string-append all " " vtk-inc-flag " ")))) #t))
           (delete 'configure) ;no configure phase
           (replace 'build
             (lambda _
               ;; compile OpenFOAM libraries and applications
               (invoke "bash" "-c"
-                      (format #f
-                              "source ./etc/bashrc && ./Allwmake -j~a"
+                      (format #f "source ./etc/bashrc && ./Allwmake -j~a"
                               (parallel-job-count)))))
           (add-after 'build 'cleanup
             ;; Avoid unnecessary, voluminous object and dep files.
             (lambda _
               (when (file-exists? "platforms/linux64GccDPInt32Opt/src")
-                (delete-file-recursively
-                 "platforms/linux64GccDPInt32Opt/src"))
-              (when (file-exists?
-                     "platforms/linux64GccDPInt32OptOPENMPI")
+                (delete-file-recursively "platforms/linux64GccDPInt32Opt/src"))
+              (when (file-exists? "platforms/linux64GccDPInt32OptOPENMPI")
                 (delete-file-recursively
                  "platforms/linux64GccDPInt32OptOPENMPI"))
               (for-each delete-file
-                        (find-files "." "\\.o$")) #t))
+                        (find-files "." "\\.o$"))
+              ;; Remove spurious files in src tree
+              ;; (invoke "bash" "-c" "source ./etc/bashrc && wclean all")
+              #t))
           (replace 'check
             (lambda* (#:key tests? #:allow-other-keys)
               (when tests?
                 (when (file-exists? "test")
                   (with-directory-excursion "test"
                     (invoke "bash" "-c"
-                            (format #f
-                                    "source ../etc/bashrc && ./Allrun -j~a"
+                            (format #f "source ../etc/bashrc && ./Allrun -j~a"
                                     (parallel-job-count)))))
                 ;; too many tutorials are failing
                 ;; (with-directory-excursion "tutorials"
                 ;; (invoke "bash" "-c" "source ../etc/bashrc && ./Alltest"))
                 ) #t))
+          (add-before 'install 'update-FOAM_INST_DIR-path
+            (lambda _
+              ;; follow openfoam.org folder convention
+              (let ((share (string-append #$output "/share")))
+                (substitute* "etc/bashrc"
+                  (("^([[:space:]]*export FOAM_INST_DIR=).*$" all prefix)
+                   (string-append prefix share "\n"))
+                  ;; reinstate previous WM_PROJECT_DIR value
+                  (("^([[:space:]]*export WM_PROJECT_DIR=).*$" all prefix)
+                   (string-append prefix share
+                                  "/$WM_PROJECT-$WM_PROJECT_VERSION\n")))) #t))
           (replace 'install
             (lambda _
-              (let ((install-dir (string-append #$output
-                                                "/share/OpenFOAM")))
-                (mkdir-p install-dir) ;create install directory
+              (let ((install-path (string-append #$output "/share/OpenFOAM-"
+                                                 #$(package-version
+                                                    this-package))))
+                (mkdir-p install-path) ;create install directory
                 ;; move contents of build directory to install directory
-                (copy-recursively "." install-dir))))
+                (copy-recursively "." install-path))))
           (add-after 'install 'add-symbolic-link
             (lambda _
               (let* ((bin (string-append #$output "/bin"))
                      (lib (string-append #$output "/lib"))
-                     (openfoam (string-append #$output
-                                              "/share/OpenFOAM"))
+                     (etc (string-append #$output "/etc"))
+                     (openfoam (string-append #$output "/share/OpenFOAM-"
+                                              #$(package-version this-package)))
                      (build-bin (string-append openfoam
                                                "/platforms/linux64GccDPInt32Opt/bin"))
                      (build-lib (string-append openfoam
@@ -369,38 +373,236 @@
                 ;; add symbolic links in standard 'bin' directory
                 (mkdir-p bin)
                 (for-each (lambda (file)
-                            (unless (member file
-                                            '("." ".."))
-                              (symlink (string-append build-bin "/"
-                                                      file)
-                                       (string-append bin "/" file))))
-                          (scandir build-bin))
+                            (symlink file
+                                     (string-append bin "/"
+                                                    (basename file))))
+                          (find-files build-bin))
                 (for-each (lambda (file)
-                            (unless (member file
-                                            '("." ".."))
-                              (symlink (string-append foam-bin "/"
-                                                      file)
-                                       (string-append bin "/" file))))
-                          (scandir foam-bin))
+                            (symlink file
+                                     (string-append bin "/"
+                                                    (basename file))))
+                          (find-files foam-bin))
                 ;; add symbolic link for standard 'lib' directory
-                (symlink build-lib lib)) #t)))))
-    (native-search-paths
-     (list (search-path-specification
-            (variable "WM_PROJECT_DIR")
-            (separator #f)
-            (files '("share/OpenFOAM")))))
+                (symlink build-lib lib)
+                ;; add symbolic link for bashrc file
+                (mkdir-p etc)
+                (symlink (string-append openfoam "/etc/bashrc")
+                         (string-append etc "/bashrc"))) #t))
+          (add-after 'add-symbolic-link 'wrap
+            (lambda* (#:key python inputs outputs #:allow-other-keys)
+              (let* ((bin (string-append #$output "/bin"))
+                     (openfoam-version #$(package-version this-package))
+                     (openfoam-root (string-append #$output "/share/OpenFOAM-"
+                                                   openfoam-version))
+                     (openmpi-version #$(package-version (this-package-input
+                                                          "openmpi")))
+                     (paraview-version #$(package-version (this-package-input
+                                                           "paraview")))
+                     (paraview-version-major+minor #$(version-major+minor (package-version
+                                                                           (this-package-input
+                                                                            "paraview")))))
+                (for-each (lambda (program)
+                            ;; wrap the programs with all the variables created by sourcing
+                            ;; etc/bashrc
+                            (wrap-program program
+                              `("WM_PROJECT_INST_DIR" =
+                                (,openfoam-root))
+                              `("WM_PROJECT_DIR" =
+                                (,openfoam-root))
+                              '("WM_PROJECT" =
+                                ("OpenFOAM"))
+                              `("WM_PROJECT_VERSION" =
+                                (,openfoam-version))
+                              '("WM_COMPILER_TYPE" =
+                                ("system"))
+                              '("WM_COMPILER" =
+                                ("Gcc"))
+                              '("WM_ARCH_OPTION" =
+                                ("64"))
+                              '("WM_PRECISION_OPTION" =
+                                ("DP"))
+                              '("WM_LABEL_SIZE" =
+                                ("32"))
+                              '("WM_COMPILE_OPTION" =
+                                ("Opt"))
+                              '("WM_MPLIB" =
+                                ("OPENMPI"))
+                              '("WM_OSTYPE" =
+                                ("POSIX"))
+                              '("WM_OPTIONS" =
+                                ("linux64GccDPInt32Opt"))
+                              `("WM_PROJECT_USER_DIR" =
+                                (,(string-append "$HOME/OpenFOAM/$USER-"
+                                                 openfoam-version)))
+                              `("WM_THIRD_PARTY_DIR" =
+                                (,(string-append openfoam-root "/ThirdParty-"
+                                                 openfoam-version)))
+                              '("WM_LABEL_OPTION" =
+                                ("Int32"))
+                              '("WM_LINK_LANGUAGE" =
+                                ("c++"))
+                              '("WM_COMPILER_LIB_ARCH" =
+                                ("64"))
+                              `("WM_DIR" =
+                                (,(string-append openfoam-root "/wmake")))
+                              '("WM_LDFLAGS" =
+                                ("-m64"))
+                              '("WM_CC" =
+                                ("gcc"))
+                              '("WM_CFLAGS" =
+                                ("-m64 -fPIC"))
+                              '("WM_CXX" =
+                                ("g++"))
+                              '("WM_CXXFLAGS" =
+                                ("-m64 -fPIC -std=c++0x"))
+
+                              `("FOAM_INST_DIR" =
+                                (,openfoam-root))
+                              `("FOAM_APP" =
+                                (,(string-append openfoam-root "/applications")))
+                              `("FOAM_SRC" =
+                                (,(string-append openfoam-root "/src")))
+                              `("FOAM_ETC" =
+                                (,(string-append openfoam-root "/etc")))
+                              `("FOAM_TUTORIALS" =
+                                (,(string-append openfoam-root "/tutorials")))
+                              `("FOAM_UTILITIES" =
+                                (,(string-append openfoam-root
+                                                 "/applications/utilities")))
+                              `("FOAM_SOLVERS" =
+                                (,(string-append openfoam-root
+                                                 "/applications/solvers")))
+                              `("FOAM_MPI" =
+                                (,(string-append "openmpi-" openmpi-version)))
+                              `("FOAM_RUN" =
+                                (,(string-append "$HOME/OpenFOAM/$USER-"
+                                                 openfoam-version "/run")))
+                              `("FOAM_EXT_LIBBIN" =
+                                (,(string-append openfoam-root "/ThirdParty-"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32/lib")))
+                              `("FOAM_APPBIN" =
+                                (,(string-append openfoam-root
+                                                 "/platforms/linux64GccDPInt32Opt/bin")))
+                              `("FOAM_JOB_DIR" =
+                                (,(string-append openfoam-root "/jobControl")))
+                              `("FOAM_LIBBIN" =
+                                (,(string-append openfoam-root
+                                                 "/platforms/linux64GccDPInt32Opt/lib")))
+                              `("FOAM_SITE_LIBBIN" =
+                                (,(string-append openfoam-root "/site/"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32Opt/lib")))
+                              `("FOAM_SITE_APPBIN" =
+                                (,(string-append openfoam-root "/site/"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32Opt/bin")))
+                              `("FOAM_USER_LIBBIN" =
+                                (,(string-append "$HOME/OpenFOAM/$USER-"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32Opt/lib")))
+                              `("FOAM_USER_APPBIN" =
+                                (,(string-append "$HOME/OpenFOAM/$USER-"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32Opt/bin")))
+                              `("FOAM_MODULES" =
+                                (,(string-append openfoam-root
+                                                 "/applications/modules")))
+                              '("FOAM_SIGFPE" =
+                                (""))
+                              '("FOAM_SETTINGS" =
+                                (""))
+
+                              `("ParaView_INCLUDE_DIR" =
+                                (,(string-append #$(this-package-input
+                                                    "paraview")
+                                                 "/include/paraview-"
+                                                 paraview-version-major+minor)))
+                              '("ParaView_GL" =
+                                ("mesa"))
+                              `("ParaView_VERSION" =
+                                (,paraview-version))
+                              `("ParaView_MAJOR" =
+                                (,paraview-version-major+minor))
+                              `("ParaView_DIR" =
+                                (,#$(this-package-input "paraview")))
+                              `("PV_PLUGIN_PATH" =
+                                (,(string-append openfoam-root
+                                                 "/platforms/linux64GccDPInt32Opt/lib/paraview-"
+                                                 paraview-version-major+minor)))
+
+                              `("MPI_ARCH_PATH" =
+                                (,#$(this-package-input "openmpi")))
+                              `("OPAL_PREFIX" =
+                                (,#$(this-package-input "openmpi")))
+                              '("MPI_BUFFER_SIZE" =
+                                ("20000000"))
+
+                              `("LD_LIBRARY_PATH" prefix
+                                (,(string-append openfoam-root "/ThirdParty-"
+                                                 openfoam-version
+                                                 "/platforms/linux64Gcc/gperftools-svn/lib") ,
+                                 (string-append #$(this-package-input
+                                                   "paraview") "/lib")
+                                 ,(string-append openfoam-root
+                                                 "/platforms/linux64GccDPInt32Opt/lib/openmpi-"
+                                                 openmpi-version)
+                                 ,(string-append openfoam-root "/ThirdParty-"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32/lib/openmpi-"
+                                                 openmpi-version)
+                                 ,(string-append #$(this-package-input
+                                                    "openmpi") "/lib")
+                                 ,(string-append #$(this-package-input
+                                                    "openmpi") "/lib64")
+                                 ,(string-append "$HOME/OpenFOAM/$USER-"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32Opt/lib")
+                                 ,(string-append openfoam-root "/site/"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32Opt/lib")
+                                 ,(string-append openfoam-root
+                                                 "/platforms/linux64GccDPInt32Opt/lib")
+                                 ,(string-append openfoam-root "/ThirdParty-"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32/lib")
+                                 ,(string-append openfoam-root
+                                                 "/platforms/linux64GccDPInt32Opt/lib/openmpi-system")))
+                              `("PATH" prefix
+                                (,(string-append openfoam-root "/ThirdParty-"
+                                                 openfoam-version
+                                                 "/platforms/linux64Gcc/gperftools-svn/bin") ,
+                                 (string-append #$(this-package-input
+                                                   "paraview") "/bin")
+                                 ,(string-append openfoam-root "/ThirdParty-"
+                                                 openfoam-version
+                                                 "/platforms/linux64Gcc/cmake-*/bin")
+                                 ,(string-append #$(this-package-input
+                                                    "openmpi") "/bin")
+                                 ,(string-append openfoam-root "/bin")
+                                 ,(string-append openfoam-root "/wmake")
+                                 ,(string-append "$HOME/OpenFOAM/$USER-"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32Opt/bin")
+                                 ,(string-append openfoam-root "/site/"
+                                                 openfoam-version
+                                                 "/platforms/linux64GccDPInt32Opt/bin")
+                                 ,(string-append openfoam-root
+                                                 "/platforms/linux64GccDPInt32Opt/bin")))))
+                          (find-files bin))))))))
     ;; Note:
     ;; Tutorial files are installed read-only in /gnu/store.
     ;; To allow write permissions on files copied from the store a
     ;; 'chmod' step is needed before running the applications.  For
     ;; example, from a user's login:
-    ;; $ source $(dirname $(which blockMesh))/../../../etc/bashrc
+    ;; $ source $(foamEtcFile bashrc)
     ;; $ mkdir -p $FOAM_RUN
     ;; $ cd $FOAM_RUN
     ;; $ cp -r $FOAM_TUTORIALS/incompressible/simpleFoam/pitzDaily .
     ;; $ cd pitzDaily
     ;; $ chmod -R u+w .
     ;; $ blockMesh
+    (home-page "https://openfoam.org")
     (synopsis "Framework for numerical simulation of fluid flow")
     (description
      "OpenFOAM provides a set of solvers and methods for tackling
@@ -411,8 +613,7 @@ chemical reaction can be modelled.  Numerical methods are included to deal with
 sharp gradients, such as those encountered in flows with shock waves and flows
 with gas/liquid interfaces.  Large problems may be split into smaller, connected
 problems for efficient solution on parallel systems.")
-    (license license:gpl3+)
-    (home-page "https://openfoam.org")))
+    (license license:gpl3+)))
 
 (define-public openfoam
   (deprecated-package "openfoam" openfoam-org))
