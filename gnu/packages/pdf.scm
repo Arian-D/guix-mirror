@@ -1051,6 +1051,64 @@ line tools for batch rendering @command{pdfdraw}, rewriting files
 Noto Sans, Space Mono and Ubuntu families.")
     (license license:silofl1.1)))
 
+(define-public python-pymupdf
+  (package
+    (name "python-pymupdf")
+    (version "1.26.5")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/pymupdf/PyMuPDF")
+             (commit version)))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32
+         "0yq9nigp3f1qbvm93mnkn672w884m6zzqkzkwg5wcxsdaawm8dzi"))))
+    (build-system pyproject-build-system)
+    (arguments
+     (list #:tests? #f
+           #:phases
+           #~(modify-phases %standard-phases
+               (add-before 'build 'configure-libraries
+                 (lambda* (#:key inputs #:allow-other-keys)
+                   (setenv "PYMUPDF_INCLUDES"
+                           (format #f
+                                   "~a/include/freetype2:~a/include/mupdf:~a/include"
+                                   (assoc-ref inputs "freetype")
+                                   (assoc-ref inputs "mupdf")
+                                   (assoc-ref inputs "mupdf")))
+                   (setenv "PYMUPDF_SETUP_MUPDF_BUILD" "")
+                   (setenv "PYMUPDF_MUPDF_LIB"
+                           (format #f "~a/lib"
+                                   (assoc-ref inputs "mupdf")))
+                   (setenv "PYMUPDF_SETUP_MUPDF_REBUILD" "0")
+                   (setenv "PYMUPDF_SETUP_MUPDF_OVERWRITE_CONFIG" "0,")
+                   (setenv "PYMUPDF_SETUP_IMPLEMENTATIONS" "a")
+                   (setenv "CC" #$(cc-for-target))
+                   (setenv "CXX" #$(cxx-for-target)))))))
+    (inputs (list freetype
+                  gumbo-parser
+                  harfbuzz
+                  jbig2dec
+                  libjpeg-turbo
+                  openjpeg
+                  tesseract-ocr))
+    (propagated-inputs (list mupdf
+                             python-fonttools
+                             python-pillow
+                             python-pymupdf-fonts))
+    (native-inputs (list python-setuptools
+                         python-pytest
+                         swig-next))
+    (home-page "https://github.com/pymupdf/PyMuPDF")
+    (synopsis "Python bindings for the PDF toolkit and renderer MuPDF")
+    (description "PyMuPDF is a set of @code{Python} bindings for @code{MuPDF},
+which is a viewer, renderer, and toolkit for files in @acronym{PDF},
+@acronym{XPS}, @acronym{OpenXPS}, @acronym{CBZ}, @acronym{EPUB} and
+@acronym{FB2} (e-books) format.")
+    (license license:agpl3)))
+
 (define-public qpdf
   (package
     (name "qpdf")
