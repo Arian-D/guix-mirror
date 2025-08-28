@@ -70,7 +70,7 @@
 ;;; Copyright © 2020 Jérémy Korwin-Zmijowski <jeremy@korwin-zmijowski.fr>
 ;;; Copyright © 2020 Alberto Eleuterio Flores Guerrero <barbanegra+guix@posteo.mx>
 ;;; Copyright © 2020 Marius Bakke <mbakke@fastmail.com>
-;;; Copyright © 2020, 2022, 2023 pinoaffe <pinoaffe@gmail.com>
+;;; Copyright © 2020, 2022, 2023, 2025 pinoaffe <pinoaffe@gmail.com>
 ;;; Copyright © 2020, 2021, 2022 Vinicius Monego <monego@posteo.net>
 ;;; Copyright © 2020 Ryan Desfosses <rdes@protonmail.com>
 ;;; Copyright © 2020 Marcin Karpezo <sirmacik@wioo.waw.pl>
@@ -231,6 +231,7 @@
   #:use-module (gnu packages julia-xyz)
   #:use-module (gnu packages ncurses)
   #:use-module (gnu packages networking)
+  #:use-module (gnu packages ocr)
   #:use-module (gnu packages python)
   #:use-module (gnu packages python-xyz)
   #:use-module (gnu packages python-check)
@@ -7311,6 +7312,35 @@ restore the saved place.")
 with more precise location control.")
       (home-page "https://github.com/fuxialexander/org-pdftools/")
       (license license:gpl3+))))
+
+(define-public emacs-doc-toc
+  (package
+    (name "emacs-doc-toc")
+    (version "1.02")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                    (url "https://github.com/dalanicolai/doc-tools-toc")
+                    (commit "4a179fbacd7bc9efbd6cfcdc8772d42935e6de29")))
+              (sha256
+               (base32
+                "10w0gybhmx9g7qs5kmg7gsz156kndwzzpfhyb7l0p1cghgqii7l4"))))
+    (build-system emacs-build-system)
+    (arguments
+     (list #:tests? #f))                ; no tests
+    (propagated-inputs
+     (list fntsample                    ; for pdfoutline
+           pdf-tocgen
+           poppler
+           tesseract-ocr))
+    (home-page "https://github.com/dalanicolai/doc-tools-toc")
+    (synopsis "Manage outlines/table of contents of pdf and djvu documents")
+    (description "This package provides a multistep process to infer or
+manually enter an outline for a given pdf or djvu document and to add it to
+said document, or to edit a pre-existing outline.  Outlines can be created
+manually, automatically generated from a textual table of contents, or
+generated from typesetting metadata.")
+    (license license:gpl3+)))
 
 (define-public emacs-sage-shell-mode
   (let ((commit "4291700e981a2105d55fa56382ba25046d3d268d")
