@@ -34,6 +34,7 @@
   #:use-module (gnu packages python)
   #:use-module (gnu packages version-control)
   #:use-module (gnu packages vim)
+  #:use-module (gnu packages perl)
   #:use-module (gnu packages xdisorg))
 
 ;; The components are tightly integrated and can only be upgraded as a unit. If
@@ -176,6 +177,33 @@ AMDGPU code objects.")
 driver.")
     (license license:ncsa)))
 
+;; The perl scripts rely on a lot of environment variables.  Don't try to fix
+;; the situation; they are removed from 7.0.1 anyways.
+(define-public rocm-hipcc
+  (package
+    (name "rocm-hipcc")
+    (version %rocm-version)
+    (source %rocm-llvm-origin)
+    (build-system cmake-build-system)
+    (arguments
+     (list
+      #:tests? #f                       ; Not sure how to run them.
+      #:build-type "Release"
+      #:configure-flags
+      #~(list "-DCMAKE_SKIP_BUILD_RPATH=FALSE"
+              "-DCMAKE_BUILD_WITH_INSTALL_RPATH=FALSE")
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'chdir
+            (lambda _
+              (chdir "amd/hipcc"))))))
+    (inputs (list llvm-for-rocm
+                  perl))
+    (home-page "https://github.com/ROCm/llvm-project/")
+    (synopsis "ROCm HIP Compiler")
+    (description "HIP language compiler allowing offline compilation of HIP kernel code.")
+    (license license:expat)))
+
 (define-public rocr-runtime
   (package
     (name "rocr-runtime")
@@ -214,29 +242,34 @@ driver.")
 applications to launch compute kernels to available HSA ROCm kernel agents.")
     (license license:ncsa)))
 
+(define %rocm-clr-url "https://github.com/ROCm/clr")
+
+(define %rocm-clr-origin
+  (origin
+    (method git-fetch)
+    (uri (git-reference
+           (url %rocm-clr-url)
+           (commit (string-append "rocm-" %rocm-version))))
+    (file-name (git-file-name "rocm-clr" %rocm-version))
+    (sha256
+     (base32
+      "00zr1fw84nifn2b2zd4wxf00f1171hjmz1lypzzmydsk5yw01q0c"))
+    (patches
+     (search-patches
+      "rocclr-5.6.0-enable-gfx800.patch"
+      ;; Guix includes a program clinfo already.
+      "rocm-opencl-runtime-4.3-noclinfo.patch"))))
+
 (define-public rocm-opencl-runtime
   (package
     (name "rocm-opencl-runtime")
     (version %rocm-version)
-    (home-page "https://github.com/ROCm/clr")
-    (source (origin
-              (method git-fetch)
-              (uri (git-reference
-                    (url home-page)
-                    (commit (string-append "rocm-" version))))
-              (file-name (git-file-name name version))
-              (sha256
-               (base32
-                "00zr1fw84nifn2b2zd4wxf00f1171hjmz1lypzzmydsk5yw01q0c"))
-              (patches
-               (search-patches
-                "rocclr-5.6.0-enable-gfx800.patch"
-                ;; Guix includes a program clinfo already.
-                "rocm-opencl-runtime-4.3-noclinfo.patch"))))
+    (home-page %rocm-clr-url)
+    (source %rocm-clr-origin)
     (build-system cmake-build-system)
     (arguments
      (list
-      #:tests? #f ; Not sure how to run them.
+      #:tests? #f                       ; Not sure how to run them.
       #:build-type "Release"
       #:configure-flags
       #~(list
@@ -253,8 +286,7 @@ applications to launch compute kernels to available HSA ROCm kernel agents.")
           (add-after 'unpack 'no-os-release
             (lambda _
               (substitute* "opencl/packaging/CMakeLists.txt"
-                (("\"/etc/os-release\"")
-                 "\"/dev/null\""))))
+                (("/etc/os-release") "/dev/null"))))
           (add-after 'install 'create-icd
             ;; Manually install ICD, which simply consists of dumping
             ;; the path of the .so into the correct file.
@@ -276,6 +308,83 @@ applications to launch compute kernels to available HSA ROCm kernel agents.")
     (description "OpenCL 2.0 compatible language runtime, supporting offline
 and in-process/in-memory compilation.")
     (license license:ncsa)))
+
+;; This follows documentation from
+;; https://rocm.docs.amd.com/projects/HIP/en/latest/install/build.html
+(define %rocm-hip-origin
+  (origin
+    (method git-fetch)
+    (uri (git-reference
+           (url "https://github.com/ROCm/hip")
+           (commit (string-append "rocm-" %rocm-version))))
+    (file-name (git-file-name "rocm-hip" %rocm-version))
+    (sha256
+     (base32
+      "1d2c47xz9jmfrwy01m2k9q56v42hxcysfrnvjgdgszb2bzbrr087"))))
+
+(define-public rocm-hip-runtime
+  (package
+    (name "rocm-hip-runtime")
+    (version %rocm-version)
+    (home-page %rocm-clr-url)
+    (source %rocm-clr-origin)
+    (build-system cmake-build-system)
+    (arguments
+     (list
+      #:tests? #f                       ; Not sure how to run them.
+      #:build-type "Release"
+      #:configure-flags
+      #~(list
+         (string-append "-DAMD_OPENCL_PATH=" #$(package-source this-package))
+         "-DCLR_BUILD_HIP=ON"
+         "-DCLR_BUILD_OCL=OFF"
+         (string-append "-DROCM_PATH=" #$output)
+         "-DHIP_PLATFORM=amd"
+         (string-append "-DHIPCC_BIN_DIR=" #$(file-append rocm-hipcc "/bin"))
+         (string-append "-DHIP_COMMON_DIR=" #$%rocm-hip-origin)
+         ;; for now
+         "-DUSE_PROF_API=OFF"
+         "-DHIP_ENABLE_ROCPROFILER_REGISTER=OFF")
+      #:phases
+      #~(modify-phases %standard-phases
+          (add-after 'unpack 'no-os-release
+            (lambda _
+              (substitute* '("opencl/packaging/CMakeLists.txt"
+                             "hipamd/packaging/CMakeLists.txt"
+                             "hipamd/CMakeLists.txt")
+                (("/etc/os-release") "/dev/null"))))
+          (add-after 'unpack 'less-cmake-warnings
+            (lambda _
+              (substitute* "rocclr/cmake/ROCclrLC.cmake"
+                (("2\\.9") "3.0"))))
+          (add-after 'unpack 'use-correct-libstdc++
+            (lambda _
+              (substitute* "hipamd/src/hip_embed_pch.sh"
+                (("\\$LLVM_DIR/bin/clang -O3")
+                 (string-append "$LLVM_DIR/bin/clang -O3 -I"
+                                #$(file-append (make-libstdc++ gcc) "/include"))))))
+          (add-before 'build 'set-environment
+            (lambda _
+              (setenv "HSA_PATH" #$rocr-runtime)
+              (setenv "HIP_CLANG_PATH" #$(file-append llvm-for-rocm "/bin"))
+              (setenv "DEVICE_LIB_PATH" #$(file-append rocm-device-libs "/lib")))))))
+    (inputs
+     (list glew
+           mesa
+           numactl
+           perl
+           opencl-headers
+           rocm-comgr
+           rocr-runtime
+           rocm-device-libs
+           llvm-for-rocm
+           rocm-hipcc
+           %rocm-hip-origin))
+    (synopsis "ROCm HIP Runtime")
+    (description "HIP language runtime, allowing execution of HIP kernels
+on AMD harware, with library support for in-process/in-memory
+compilation (hipclr) of HIP kernel code, and its execution on AMD hardware.")
+    (license license:expat)))
 
 (define-public rocminfo
   (package
