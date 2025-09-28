@@ -939,17 +939,30 @@ purposes developed at Queen Mary, University of London.")
                  (("#include <QLanguage") "#include <QCodeEditor/QLanguage")
                  (("#include <QCodeEditor\\.hpp")
                   "#include <QCodeEditor/QCodeEditor.hpp"))))))
-       (patches (search-patches "jamesdsp-fix-bulid-on-pipewire-1.4.0.patch"))))
+       (patches
+        (search-patches "jamesdsp-fix-bulid-on-pipewire-1.4.0.patch"
+                        "jamesdsp-2.7.0-qt-6.9.patch"))))
     (build-system qt-build-system)
     (arguments
      (list #:qtbase qtbase
            #:tests? #f ;no tests
+           #:make-flags
+           #~(list (string-append "CFLAGS="
+                                  "-Wno-error=incompatible-pointer-types "
+                                  "-Wno-error=implicit-int "
+                                  "-Wno-error=implicit-function-declaration"))
+           #:modules '((guix build qt-build-system)
+                       ((guix build gnu-build-system) #:prefix gnu:)
+                       (guix build utils))
            #:phases
            #~(modify-phases %standard-phases
                ;; Configure using qmake.
                (replace 'configure
                  (lambda* (#:key inputs #:allow-other-keys)
                    (invoke "qmake" (string-append "PREFIX=" #$output))))
+               (replace 'build (assoc-ref gnu:%standard-phases 'build))
+               (replace 'check (assoc-ref gnu:%standard-phases 'check))
+               (replace 'install (assoc-ref gnu:%standard-phases 'install))
                (add-after 'install 'install-icon
                  (lambda _
                    (let ((pixmaps (string-append #$output "/share/pixmaps")))
