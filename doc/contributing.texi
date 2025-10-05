@@ -322,6 +322,21 @@ Should @command{make} fail with an Automake error message after
 updating, you need to repeat the steps outlined in this section,
 commencing with @command{./bootstrap}.
 
+@node Default branch name
+@subsection Default branch name
+
+Guix uses @code{master} as the default branch name. A proposal in 2025 to
+change the default branch name to @code{main} did not reach consensus@footnote{
+See @uref{https://codeberg.org/guix/guix-consensus-documents/src/branch/main/003-rename-default-branch.md,
+Guix Consensuss Document 003}.}.
+
+Those with muscle memory for using the @code{main} branch can setup their
+local @code{main} branch to track the upstream @code{master} branch through
+
+@example
+git checkout -b main origin/master
+@end example
+
 @node Running the Test Suite
 @section Running the Test Suite
 
