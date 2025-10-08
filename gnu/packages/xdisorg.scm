@@ -69,6 +69,7 @@
 ;;; Copyright © 2024 Jakob Kirsch <jakob.kirsch@web.de>
 ;;; Copyright © 2025 Evgeny Pisemsky <mail@pisemsky.site>
 ;;; Copyright © 2025 Janneke Nieuwenhuizen <janneke@gnu.org>
+;;; Copyright © 2025 Untrusem <mysticmoksh@riseup.net>
 ;;;
 ;;; This file is part of GNU Guix.
 ;;;
@@ -139,6 +140,7 @@
   #:use-module (gnu packages icu4c)
   #:use-module (gnu packages image)
   #:use-module (gnu packages imagemagick)
+  #:use-module (gnu packages image-processing)
   #:use-module (gnu packages kde-frameworks)
   #:use-module (gnu packages libbsd)
   #:use-module (gnu packages libevent)
@@ -873,6 +875,38 @@ remember your favorite emojis and give you quick access to them via a separately
 installed clipboard tool (e.g. @command{wl-copy}, @code{xclip}, etc.), or a
 typing tool (@code{wtype}, @code{xdotool}, etc.), or via standard output.")
     (license license:expat)))
+
+(define-public wl-kbptr
+  (package
+    (name "wl-kbptr")
+    (version "0.4.0")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/moverest/wl-kbptr")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1ic00bdzcdvzcnxzj7svavp6k7mrngm85k0cyh9rcmhwa9365771"))))
+    (build-system meson-build-system)
+    (arguments
+     (list
+      #:tests? #f ;no tests
+      #:configure-flags
+      #~(list "-Dopencv=enabled")))
+    (native-inputs (list pkg-config))
+    (inputs (list gtk
+                  libxkbcommon
+                  opencv
+                  pixman
+                  wayland
+                  wayland-protocols))
+    (home-page "https://github.com/moverest/wl-kbptr")
+    (synopsis "Control the mouse pointer with the keyboard on Wayland")
+    (description
+     "This package provides a utility called @code{wl-kbptr} short for Wayland Keboard Pointer, to help move the mouse pointer with the keyboard on Wayland.")
+    (license license:gpl3+)))
 
 (define-public pixman
   (package
