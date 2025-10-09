@@ -1,0 +1,53 @@
+--- a/installed-tests/js/libgjstesttools/meson.build
++++ b/installed-tests/js/libgjstesttools/meson.build
+@@ -19,6 +19,7 @@
+ gjstest_tools_gir = gnome.generate_gir(libgjstesttools,
+     includes: ['GObject-2.0', 'Gio-2.0'], sources: gjstest_tools_sources,
+     namespace: 'GjsTestTools', nsversion: '1.0',
++    extra_args: ['--fallback-library-path', meson.current_build_dir()],
+     symbol_prefix: 'gjs_test_tools_', fatal_warnings: get_option('werror'),
+     install: get_option('installed_tests'), install_gir: false,
+     install_dir_typelib: installed_tests_execdir)
+--- a/subprojects/gobject-introspection-tests/meson.build
++++ b/subprojects/gobject-introspection-tests/meson.build
+@@ -90,6 +90,7 @@
+ )
+ utility_gir = gnome.generate_gir(
+     libutility,
++    extra_args: ['--fallback-library-path', meson.current_build_dir()],
+     sources: utility_sources,
+     includes: ['GObject-2.0'],
+     namespace: 'Utility',
+@@ -128,7 +129,7 @@
+     identifier_prefix: 'Regress',
+     symbol_prefix: 'regress_',
+     header: 'regress.h',
+-    extra_args: ['--warn-all'],
++    extra_args: ['--warn-all', '--fallback-library-path', meson.current_build_dir()],
+     include_directories: meson.current_build_dir(),
+     fatal_warnings: get_option('werror'),
+     install_gir: false,
+@@ -139,6 +140,7 @@
+ if host_machine.system() != 'windows'
+     regress_unix_gir = gnome.generate_gir(
+         libregress,
++        extra_args: ['--fallback-library-path', meson.current_build_dir()],
+         sources: regress_unix_sources,
+         includes: regress_gir_includes,
+         namespace: 'RegressUnix',
+@@ -168,6 +170,7 @@
+ # in gnome.generate_gir(). See https://github.com/mesonbuild/meson/issues/5876
+ warnlib_gir = gnome.generate_gir(
+     libwarnlib,
++    extra_args: ['--fallback-library-path', meson.current_build_dir()],
+     includes: ['Gio-2.0'],
+     sources: warnlib_sources,
+     namespace: 'WarnLib',
+@@ -191,6 +194,7 @@
+ )
+ gimarshallingtests_gir = gnome.generate_gir(
+     libgimarshallingtests,
++    extra_args: ['--fallback-library-path', meson.current_build_dir()],
+     sources: gimarshallingtests_sources,
+     includes: ['Gio-2.0'],
+     namespace: 'GIMarshallingTests',

@@ -7821,7 +7821,7 @@ configuration program to choose applications starting on login.")
 (define-public gjs
   (package
     (name "gjs")
-    (version "1.84.2")
+    (version "1.86.0")
     (source (origin
               (method url-fetch)
               (uri (string-append "mirror://gnome/sources/" name "/"
@@ -7829,8 +7829,9 @@ configuration program to choose applications starting on login.")
                                   name "-" version ".tar.xz"))
               (sha256
                (base32
-                "0rh1fkkb35aa1zrhzbizzxllkwc3snkw67i901in61ap6kgjw51m"))
+                "1687l3nshrbc0wn18q6mn974vl14wa85wzqcilm4qkc0axx8yi33"))
               (modules '((guix build utils)))
+              (patches (search-patches "gjs-fix-girs.patch"))
               (snippet
                '(begin
                   (substitute* "installed-tests/scripts/testCommandLine.sh"
@@ -7838,9 +7839,13 @@ configuration program to choose applications starting on login.")
                     (("☭") ""))))))
     (build-system meson-build-system)
     (arguments
-     '(#:configure-flags '("-Dinstalled_tests=false")
+     '(#:configure-flags '("-Dinstalled_tests=false"
+                           "-Dcpp_args=-DXP_UNIX")
        #:phases
        (modify-phases %standard-phases
+         (delete 'check)
+         (add-after 'install 'check
+           (assoc-ref %standard-phases 'check))
          (add-before 'check 'pre-check
            (lambda _
              ;; The test suite requires a running X server.
@@ -7849,12 +7854,7 @@ configuration program to choose applications starting on login.")
 
              ;; For the missing /etc/machine-id.
              (setenv "DBUS_FATAL_WARNINGS" "0")
-             (setenv "HOME" (getcwd))))
-         (add-after 'unpack 'skip-failing-check
-           (lambda _
-             ;; See <https://gitlab.gnome.org/GNOME/gjs/-/issues/681>.
-             (substitute* "installed-tests/js/testGtk3.js"
-               (("expect\\(frameChild\\.visible\\)\\.toBe\\(true\\);") ""))))
+             (setenv "XDG_CACHE_HOME" (getcwd))))
          (add-after 'install 'wrap-gi
            (lambda* (#:key inputs outputs #:allow-other-keys)
              (wrap-program (string-append (assoc-ref outputs "out")
@@ -7880,7 +7880,7 @@ configuration program to choose applications starting on login.")
     (propagated-inputs
      ;; These are all in the Requires.private field of gjs-1.0.pc.
      ;; Check the version of mozjs required in meson.build.
-     (list cairo gobject-introspection mozjs-128))
+     (list cairo gobject-introspection mozjs))
     (inputs
      (list gtk+ readline))
     (synopsis "Javascript bindings for GNOME")
