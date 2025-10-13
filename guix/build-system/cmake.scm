@@ -75,6 +75,9 @@
     (CMAKE_SYSTEM_PROCESSOR . ,(cmake-system-processor-for-target target))
     (CMAKE_C_COMPILER . ,(cc-for-target target))
     (CMAKE_CXX_COMPILER . ,(cxx-for-target target))
+    ,@(if (target-mingw? target)
+          `((CMAKE_RC_COMPILER . ,(string-append target "-windres")))
+          '())
     (PKG_CONFIG_EXECUTABLE . ,(pkg-config-for-target target))))
 
 (define (make-cmake-toolchain target)
