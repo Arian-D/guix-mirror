@@ -8819,27 +8819,6 @@ of two versions of a source file.  It provides a good balance between
 performance, nice output for humans, and simplicity of implementation.")
     (license license:bsd-3)))
 
-(define-public ghc-pattern-arrows
-  (package
-    (name "ghc-pattern-arrows")
-    (version "0.0.2")
-    (source
-     (origin
-       (method url-fetch)
-       (uri (hackage-uri "pattern-arrows" version))
-       (sha256
-        (base32
-         "13q7bj19hd60rnjfc05wxlyck8llxy11z3mns8kxg197wxrdkhkg"))))
-    (build-system haskell-build-system)
-    (properties '((upstream-name . "pattern-arrows")))
-    (home-page
-     "https://blog.functorial.com/posts/2013-10-27-Pretty-Printing-Arrows.html")
-    (synopsis "Arrows for Pretty Printing")
-    (description
-     "A library for generating concise pretty printers based on precedence
-rules.")
-    (license license:expat)))
-
 (define-public ghc-pcre-light
   (package
     (name "ghc-pcre-light")
