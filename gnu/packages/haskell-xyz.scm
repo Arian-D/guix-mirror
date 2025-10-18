@@ -1810,31 +1810,6 @@ see the article
 Partial and Infinite Values\"}.")
     (license license:expat)))
 
-(define-public ghc-cheapskate
-  (package
-    (name "ghc-cheapskate")
-    (version "0.1.1.2")
-    (source
-     (origin
-       (method url-fetch)
-       (uri (hackage-uri "cheapskate" version))
-       (sha256
-        (base32
-         "17n6laihqrjn62l8qw4565nf77zkvrl68bjmc3vzr4ckqfblhdzd"))))
-    (build-system haskell-build-system)
-    (properties '((upstream-name . "cheapskate")))
-    (inputs
-     (list ghc-blaze-html ghc-xss-sanitize ghc-data-default ghc-syb
-           ghc-uniplate))
-    (home-page "https://github.com/jgm/cheapskate")
-    (synopsis "Experimental markdown processor")
-    (description "Cheapskate is an experimental Markdown processor in pure
-Haskell.  It aims to process Markdown efficiently and in the most forgiving
-possible way.  It is designed to deal with any input, including garbage, with
-linear performance.  Output is sanitized by default for protection against
-cross-site scripting (@dfn{XSS}) attacks.")
-    (license license:bsd-3)))
-
 (define-public ghc-checkers
   (package
     (name "ghc-checkers")
