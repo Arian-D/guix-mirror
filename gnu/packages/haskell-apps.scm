@@ -61,37 +61,6 @@
   #:use-module (gnu packages version-control)
   #:use-module (gnu packages xorg))
 
-(define-public apply-refact
-  (package
-    (name "apply-refact")
-    (version "0.15.0.0")
-    (source (origin
-              (method url-fetch)
-              (uri (hackage-uri "apply-refact" version))
-              (sha256
-               (base32
-                "0iny8ynxx46afbzjp14rvpd4sqk8c1p5883mbln53gmlxcm8zq53"))))
-    (build-system haskell-build-system)
-    (properties '((upstream-name . "apply-refact")))
-    (inputs (list ghc-refact
-                  ghc-data-default
-                  ghc-exactprint
-                  ghc-paths
-                  ghc-extra
-                  ghc-syb
-                  ghc-filemanip
-                  ghc-uniplate
-                  ghc-unix-compat
-                  ghc-optparse-applicative))
-    (native-inputs (list ghc-tasty ghc-tasty-golden ghc-tasty-expected-failure
-                         ghc-silently))
-    (home-page "https://github.com/mpickering/apply-refact")
-    (synopsis "Perform refactorings specified by the refact library")
-    (description
-     "This package lets you perform refactorings specified by the refact
-library.  It is primarily used with HLint's @code{--refactor} flag.")
-    (license license:bsd-3)))
-
 ;; cabal-install depends on Cabal, which is part of GHC. You can only
 ;; update this packages after updating GHC.
 (define-public cabal-install
