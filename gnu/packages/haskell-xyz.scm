@@ -4784,70 +4784,6 @@ in the US as well as developers on the @uref{https://www.torproject.org/,
 Tor project}.")
     (license license:bsd-3)))
 
-(define-public ghc-haddock
-  (package
-    (name "ghc-haddock")
-    (version "2.26.0")
-    (source
-     (origin
-       (method url-fetch)
-       (uri (hackage-uri "haddock" version))
-       (sha256
-        (base32
-         "0jqp37pbz4zjqc3dm0jkcsdqsh2ql9ygnr06m75bbk330yqchnl3"))))
-    (build-system haskell-build-system)
-    (properties '((upstream-name . "haddock")))
-    (arguments
-     `(#:tests? #f ; TODO: haddock-test does not build.
-       #:phases
-       (modify-phases %standard-phases
-         (add-before 'check 'add-haddock-to-path
-           (lambda _
-             (setenv "PATH" (string-append (getcwd) "/dist/build/haddock"
-                                           ":" (getenv "PATH")))
-             #t)))))
-    (inputs (list ghc-haddock-api))
-;    (native-inputs
-;     `(("ghc-haddock-test" ,ghc-haddock-test)
-;       ("ghc-hspec" ,ghc-hspec)))
-    (home-page "https://www.haskell.org/haddock/")
-    (synopsis
-     "Documentation-generation tool for Haskell libraries")
-    (description
-     "Haddock is a documentation-generation tool for Haskell libraries.")
-    (license license:bsd-3)))
-
-(define-public ghc-haddock-api
-  (package
-    (name "ghc-haddock-api")
-    (version "2.26.0")
-    (source
-     (origin
-       (method url-fetch)
-       (uri (hackage-uri "haddock-api" version))
-       (sha256
-        (base32
-         "0ris5m61vig5nh5y2ddm98midl3v51vzgfgvsfyhm3nwk5hif6ay"))))
-    (build-system haskell-build-system)
-    (properties '((upstream-name . "haddock-api")))
-    (inputs
-     (list ghc-paths ghc-haddock-library))
-    (native-inputs
-     (list ghc-quickcheck ghc-hspec hspec-discover))
-    (arguments
-     `(#:phases
-       (modify-phases %standard-phases
-         (add-before 'configure 'update-constraints
-           (lambda _
-             (substitute* "haddock-api.cabal"
-               (("haddock-library \\^>= 1\\.9\\.0") "haddock-library")
-               (("hspec           \\^>= 2.8") "hspec")))))))
-    (home-page "https://www.haskell.org/haddock/")
-    (synopsis "API for documentation-generation tool Haddock")
-    (description "This package provides an API to Haddock, the
-documentation-generation tool for Haskell libraries.")
-    (license license:bsd-3)))
-
 (define-public ghc-haddock-library
   (package
     (name "ghc-haddock-library")
@@ -4887,39 +4823,6 @@ Please note that the API is likely to change so specify upper bounds in your
 project if you can't release often.  For interacting with Haddock itself, see
 the ‘haddock’ package.")
     (license license:bsd-3)))
-
-;; This package is needed for testing 'ghc-haddock'.  It is no longer
-;; published to Hackage, but it is maintained in the Haddock Git
-;; repository.
-(define ghc-haddock-test
-  (package
-    (name "ghc-haddock-test")
-    (version "2.22.0")
-    (source
-     (origin
-       (method git-fetch)
-       (uri (git-reference
-             (url "https://github.com/haskell/haddock")
-             (commit (string-append "haddock-" version "-release"))))
-       (file-name (git-file-name name version))
-       (sha256
-        (base32
-         "1ywxmqqan10gs0ppybdmdgsmvkzkpw7yirj2rw4qylg3x49a9zca"))))
-    (build-system haskell-build-system)
-    (arguments
-     `(#:phases
-       (modify-phases %standard-phases
-         (add-after 'unpack 'change-directory
-           (lambda _
-             (chdir "haddock-test"))))))
-    (inputs
-     `(("ghc-syb" ,ghc-syb)
-       ("ghc-xml" ,ghc-xml)))
-    (home-page "https://www.haskell.org/haddock/")
-    (synopsis "Test utilities for Haddock")
-    (description "This package provides test utilities for Haddock.")
-    (license license:bsd-3)
-    (properties '((hidden? #t)))))
 
 (define-public ghc-half
   (package
