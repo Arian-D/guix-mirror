@@ -102,32 +102,29 @@
 (define-public ccid
   (package
     (name "ccid")
-    (version "1.5.2")
+    (version "1.7.0")
     (source (origin
               (method url-fetch)
               (uri (string-append "https://ccid.apdu.fr/files/ccid-"
-                                  version ".tar.bz2"))
+                                  version ".tar.xz"))
               (sha256
                (base32
-                "06bjdswbwcwndsn23rsdhz5a7xqsgb66glqnk9lqzd7qws3l94qk"))))
-    (build-system gnu-build-system)
+                "18a59sq5w25r4g9szsvqsh3ffg0bb3nxjhbby35545lw210h211a"))))
+    (build-system meson-build-system)
     (arguments
-     (list
-      #:configure-flags
-      #~(list (string-append "--enable-usbdropdir="
-                             #$output
-                             "/pcsc/drivers"))
-       #:phases
-       #~(modify-phases %standard-phases
-         (add-after 'unpack 'patch-Makefile
-           (lambda _
-             (substitute* "src/Makefile.in"
-               (("/bin/echo") (which "echo")))
-             #t)))))
+     `(#:phases ,#~(modify-phases %standard-phases
+                     (add-after 'unpack 'patch-data-paths
+                      (lambda _
+                         (substitute* "meson.build"
+                           (("pcsc_dep\\.get_variable\\('usbdropdir'\\)")
+                            (string-append "'" #$output "/pcsc/drivers'")))
+                         (substitute* "meson.build"
+                           (("udev\\.get_variable\\(pkgconfig: 'udevdir'\\)")
+                            (string-append "'" #$output "/lib/udev/'"))))))))
     (native-inputs
-     (list perl pkg-config))
+     (list flex perl pkg-config zlib))
     (inputs
-     (list libusb pcsc-lite))
+     (list libusb pcsc-lite eudev))
     (home-page "https://ccid.apdu.fr/")
     (synopsis "PC/SC driver for USB smart card devices")
     (description
