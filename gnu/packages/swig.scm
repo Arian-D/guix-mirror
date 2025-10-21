@@ -79,7 +79,7 @@ you tailor the wrapping process to suit your application.")
   (package
     (inherit swig)
     (name "swig")
-    (version "4.3.1")
+    (version "4.4.0")
     (source (origin
               (method url-fetch)
               (uri (string-append "mirror://sourceforge/" name "/" name "/"
@@ -87,7 +87,7 @@ you tailor the wrapping process to suit your application.")
                                  name "-" version ".tar.gz"))
               (sha256
                (base32
-                "1f31xjxymq0nwlis0jn2xjcnd29qmfn6jk9bb9ipvqgif2gq5z24"))))
+                "0zljf9x75y2gmvsrrbjk9j87xw4jpfhv0cvvhhcsl64csvffby63"))))
     (native-inputs (list boost
                          pcre2 ; for pcre2-config
                          ;; The following are for tests and examples:
