@@ -10142,6 +10142,7 @@ configuration.")
       (build-system emacs-build-system)
       (arguments
        (list
+        #:tests? #f                     ;no tests
         #:include #~(cons* "img/" "mus/" %default-include)
         #:phases
         #~(modify-phases %standard-phases
