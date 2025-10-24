@@ -785,6 +785,7 @@ EXTRA_DIST +=						\
   etc/manifests/hurd.scm				\
   etc/manifests/kernels.scm				\
   etc/manifests/release.scm				\
+  etc/manifests/release-user-packages.scm		\
   etc/manifests/source.scm				\
   etc/manifests/system-tests.scm			\
   etc/manifests/time-travel.scm				\
