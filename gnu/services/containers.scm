@@ -1,5 +1,6 @@
 ;;; GNU Guix --- Functional package management for GNU
 ;;; Copyright © 2024, 2025 Giacomo Leidi <goodoldpaul@autistici.org>
+;;; Copyright © 2025 Owen T. Heisler <writer@owenh.net>
 ;;;
 ;;; This file is part of GNU Guix.
 ;;;
@@ -1082,7 +1083,7 @@ for the OCI runtime volume create command."
         (lower-operating-system value target system))
        ((or (? gexp? value)
             (? file-like? value))
-        value)
+        (lower-object value))
        (_
         (raise
          (formatted-message
