@@ -17997,6 +17997,8 @@
   (crate-source "typst-utils" "0.13.1"
                 "15px12a3qrdfhqkclp3hcc655nnqrr0lzagq84iv63vyjrcivdqf"))
 
+(define rust-typstfmt-0.13.1.cdfe44e rust-typstfmt-0.13.1.cdfe44e)
+
 (define rust-typstyle-core-0.13.10
   (crate-source "typstyle-core" "0.13.10"
                 "1vfhvf1wpyjx925dwd3n70kbw6k7mm84b6qqp2vj96xi2a8s1ysh"))
