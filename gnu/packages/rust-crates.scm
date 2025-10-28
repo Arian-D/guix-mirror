@@ -10393,6 +10393,10 @@
   (crate-source "moxcms" "0.7.5"
                 "026df3qpxn430dlngpj3gjip0m9280g3asvbia5dpsjsjfl2zlyx"))
 
+(define rust-moxcms-0.7.7
+  (crate-source "moxcms" "0.7.7"
+                "0h0bgzd7k3ff4421w4399yz6zk2vrx78wgp257r4ly4260df3265"))
+
 (define rust-multibase-0.9.1
   (crate-source "multibase" "0.9.1"
                 "014l697md16829k41hzmfx4in9jzhn774q5292bsq10z7kn3jdcv"))
