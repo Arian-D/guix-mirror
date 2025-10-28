@@ -8964,6 +8964,14 @@
   (crate-source "kurbo" "0.11.2"
                 "034byrnsl7c19k63hjfsfc3wl07k4qq3qvdrrkcp0qgaxwrx6xqh"))
 
+(define rust-kurbo-0.11.3
+  (crate-source "kurbo" "0.11.3"
+                "0qiwq4l83fy9v5d1piywvh44yg9ha3rl04d2kdcqlvvm8jp2c866"))
+
+(define rust-kurbo-0.12.0
+  (crate-source "kurbo" "0.12.0"
+                "0cjyh94d279d17n9095c4si3nxjif4pgsdmp7898d3f17362k5yf"))
+
 (define rust-kv-log-macro-1.0.7
   (crate-source "kv-log-macro" "1.0.7"
                 "0zwp4bxkkp87rl7xy2dain77z977rvcry1gmr5bssdbn541v7s0d"))
