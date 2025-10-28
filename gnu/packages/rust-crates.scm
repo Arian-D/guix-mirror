@@ -15813,6 +15813,10 @@
   (crate-source "skeptic" "0.13.7"
                 "1a205720pnss0alxvbx0fcn3883cg3fbz5y1047hmjbnaq0kplhn"))
 
+(define rust-skrifa-0.37.0
+  (crate-source "skrifa" "0.37.0"
+                "0hcqlhgbiv5lhjv6l0hfj2gm1nabvdy9iv9zry77acpmxlfhfccc"))
+
 (define rust-slab-0.4.10
   (crate-source "slab" "0.4.10"
                 "03f5a9gdp33mngya4qwq2555138pj74pl015scv57wsic5rikp04"))
