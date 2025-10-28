@@ -4012,6 +4012,10 @@
   (crate-source "devicons" "0.6.12"
                 "0jwh0g72rfkpbsm16rxb47y3ylmr47wwx3cmbbflzkrhygi4f3l3"))
 
+(define rust-dhat-0.3.3
+  (crate-source "dhat" "0.3.3"
+                "09xq763lpf0kdv4fzbdgxkd4sgv3p08dwrz41kg37qi88vc13kcq"))
+
 (define rust-dhcp4r-0.2.3
   (crate-source "dhcp4r" "0.2.3"
                 "0f5v6a9bqx5z3gnrvh5066p4fzksg4k3gldx9d8rm2q76msckaxg"))
