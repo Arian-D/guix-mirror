@@ -14693,6 +14693,10 @@
   (crate-source "rustls-webpki" "0.103.6"
                 "1szqh1g2cwx89f21mf6zkxc8rxg187y9jm5law8j6d4rrg1g6wl5"))
 
+(define rust-rustls-webpki-0.103.7
+  (crate-source "rustls-webpki" "0.103.7"
+                "1gqlsd0yqiqch97g0wbsnbmyrp75j6nbzfpf8dmhxa78j50ky2z1"))
+
 (define rust-rustsec-0.30.2
   (crate-source "rustsec" "0.30.2"
                 "1j9fl7wx4zz7rq6i1p4jsvn7z704l3d082bizzg6pwdmpmfmr8vc"))
