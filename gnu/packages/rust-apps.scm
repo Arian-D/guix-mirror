@@ -4236,3 +4236,59 @@ compose file, or existing object.")
     (description
      "This package provides a command-line tool for flashing Espressif devices.")
     (license (list license:expat license:asl2.0))))
+
+(define-public tinymist
+  (package
+    (name "tinymist")
+    (version "0.13.30")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/Myriad-Dreamin/tinymist/")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (modules '((guix build utils)))
+       (snippet
+         ;; we do not need the benchmarking code
+         '(begin (delete-file-recursively "crates/crityp")))
+       (sha256
+        (base32 "16gvnb6cg5hdidqp9rz18dakj0lzi9cim6b49bn43kdyg7djn9gd"))))
+    (build-system cargo-build-system)
+    (arguments (list
+      #:tests? #f ;; just hangs
+      #:cargo-install-paths ''("crates/tinymist-cli"
+                               "crates/tinymist-l10n"
+                               "crates/typlite")
+      #:phases
+      #~(modify-phases %standard-phases
+          (delete 'package) ;; fails in workspace
+          (add-after 'unpack 'use-guix-vendored-dependencies
+            (lambda _
+              (substitute* "Cargo.toml"
+                (("^typst[ -].*git.*") "") ;; do not touch typstfmt
+                (("^typstfmt.*") "typstfmt = { version = \"0\" }\n")
+                (("^docx-rs.*") "docx-rs = { version = \"0.4.18\" }\n")
+                (("benches/\\*") ""))))
+          (add-after 'configure 'patch
+            (lambda _
+              (let ((patch-file
+                     #$(local-file
+                        (search-patch "typst-expose-function-details.diff"))))
+                (invoke "patch" "--force" "-p1" "-i" patch-file))
+              (let ((patch-file
+                     #$(local-file
+                        (search-patch "typst-record-label-position.diff"))))
+                (invoke "patch" "--force" "-p1" "-i" patch-file))
+              (let ((patch-file
+                     #$(local-file
+                        (search-patch "typst-disable-timer.diff"))))
+                (invoke "patch" "--force" "-p1" "-i" patch-file)))))))
+    (inputs (cargo-inputs 'tinymist))
+    (home-page "https://github.com/Myriad-Dreamin/tinymist")
+    (synopsis "Language Server Provider (LSP) for Typst")
+    (description
+     "This package provides an integrated language service for Typst.
+Besides the LSP functionality tinymist also incorporates a preview server
+for documents written in Typst.")
+    (license license:asl2.0)))
