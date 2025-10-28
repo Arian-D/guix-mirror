@@ -20245,6 +20245,10 @@
   (crate-source "wrapcenum-derive" "0.4.1"
                 "0vi67wxkpw40cch5jx010wvwf0rjc5f13yxfzd60acimadcz4vx7"))
 
+(define rust-write-fonts-0.43.0
+  (crate-source "write-fonts" "0.43.0"
+                "17gpzqg3cv1ngy4agamcjhw6hl74hp1g74d0d8i42ww5rssi8rl8"))
+
 (define rust-write16-1.0.0
   (crate-source "write16" "1.0.0"
                 "0dnryvrrbrnl7vvf5vb1zkmwldhjkf2n5znliviam7bm4900z2fi"))
