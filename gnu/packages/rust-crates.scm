@@ -12868,6 +12868,10 @@
   (crate-source "proc-macro2" "0.4.30"
                 "0nd71fl24sys066jrha6j7i34nfkjv44yzw8yww9742wmc8j0gfg"))
 
+(define rust-proc-macro2-1.0.102
+  (crate-source "proc-macro2" "1.0.102"
+                "1xxgsjqnfhc6m3axpfzs8znqyqai2hp1bkgdf9yxj8m4xbw6s3wf"))
+
 (define rust-proc-macro2-1.0.32
   (crate-source "proc-macro2" "1.0.32"
                 "0hqbxlvhiaybakl1gai3mgps1dxsmxricxsr2rfdrh222z0qql5s"))
