@@ -14330,6 +14330,10 @@
   (crate-source "rust_decimal" "1.37.2"
                 "0p83j981r1y8s8k6c11j26gyflfar93kqbf4344kx800am1ac0xj"))
 
+(define rust-rust-decimal-1.39.0
+  (crate-source "rust_decimal" "1.39.0"
+                "10i20blk3gma74qjl29c58dx4ma3cnbls9qjcy2bvac72x0gxbrm"))
+
 (define rust-rust-embed-5.9.0
   (crate-source "rust-embed" "5.9.0"
                 "08smnqn21vn5zaywfki391v2l9v30cs0446qzzhvjssxmimgxq9g"
