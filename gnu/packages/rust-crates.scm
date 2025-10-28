@@ -16174,6 +16174,10 @@
   (crate-source "stacker" "0.1.21"
                 "0syhx9fiydyd901v464saqd6z8f31a6is24iv94hfxyv5pihgnyd"))
 
+(define rust-stacker-0.1.22
+  (crate-source "stacker" "0.1.22"
+                "0nbfvmqw9bsawv9g0k4bqilxkl7cszrb5dpfxnjcxbranjgv5y71"))
+
 (define rust-starship-battery-0.10.1
   (crate-source "starship-battery" "0.10.1"
                 "1k7xz7i9p543bi54h49hbibgal2yp5bw884m336skjx2hqjwj2yf"))
