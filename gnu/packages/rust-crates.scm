@@ -19403,6 +19403,11 @@
                 "00mm4bhkvis59pm2a7yz3ak6q8rykcj0ddj09wxfskm285ddv0l7"
                 #:snippet '(delete-file-recursively "tests")))
 
+(define rust-webpki-roots-1.0.3
+  (crate-source "webpki-roots" "1.0.3"
+                "1f49w0s7f3fgczvjri179wh2a9g8jpkmdi5bi5l8p7ylsb031c9j"
+                #:snippet '(delete-file-recursively "tests")))
+
 (define rust-webview-sys-0.6.2.82d7cbc rust-web-view-0.7.3.82d7cbc)
 
 (define rust-weezl-0.1.10
