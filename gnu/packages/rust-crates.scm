@@ -17930,6 +17930,10 @@
   (crate-source "typst" "0.13.1"
                 "1x29iwm4p5f8964ylphh8nc1bj35f7azm9cfdwk19c3jijy5h10l"))
 
+(define rust-typst-ansi-hl-0.4.0
+  (crate-source "typst-ansi-hl" "0.4.0"
+                "0kr16dgrjwjyd3j8mf7f2lkmm0pkbjszw89b41s59xzf57fxrk9c"))
+
 (define rust-typst-assets-0.13.1
   ;; NB: The ICC color profiles and postcard files within are open formats.
   ;; TODO: Un-bundle fonts from this and upstream typst-cli by disabling the
