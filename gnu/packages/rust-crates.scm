@@ -16427,6 +16427,10 @@
   (crate-source "subsetter" "0.2.1"
                 "15qlr65i97yq14nnv68vx8darrdibpw7ad8zq388vknwwf6rwlrm"))
 
+(define rust-subsetter-0.2.3
+  (crate-source "subsetter" "0.2.3"
+                "1l6qzvj482k9alx5agzk9nmxmw9wi87g0qkk0nv9nnf55ahras6b"))
+
 (define rust-subst-0.3.8
   (crate-source "subst" "0.3.8"
                 "16gcai8b798yh9j0pis5wgn6xbmzm1lq4s9lhg8w4qsg2kjqd6ha"))
