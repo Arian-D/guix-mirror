@@ -8170,6 +8170,10 @@
   (crate-source "if_chain" "1.0.2"
                 "1vdrylnqw8vd99j20jgalh1vp1vh7dwnkdzsmlx4yjsvfsmf2mnb"))
 
+(define rust-if-chain-1.0.3
+  (crate-source "if_chain" "1.0.3"
+                "1jzm319jbb3lbm5vdsxjjyih3g3a1a405pmiipmyxa3fx2sycqnd"))
+
 (define rust-ignore-0.4.23
   (crate-source "ignore" "0.4.23"
                 "0jysggjfmlxbg60vhhiz4pb8jfb7cnq5swdsvxknbs7x18wgv2bd"))
