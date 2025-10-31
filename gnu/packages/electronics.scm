@@ -911,8 +911,8 @@ which allows one to install the M8 firmware on any Teensy.")
                    license:zlib))))
 
 (define-public nextpnr
-  (let ((commit "ad76625d4d828cb093b55aa9f5aae59b7ba9724f")
-        (revision "0"))
+  (let ((commit "30669eca60ebe8523be5cf91e2284a6cf1a6a90a")
+        (revision "1"))
     (package
       (name "nextpnr")
       (version (git-version "0.9" revision commit))
@@ -946,10 +946,9 @@ which allows one to install the M8 firmware on any Teensy.")
                              "json11"
                              "python-console"
                              "oourafft")))
-         (patches (search-patches "nextpnr-gtest.patch"
-                                  "nextpnr-imgui.patch"))
+         (patches (search-patches "nextpnr-imgui.patch"))
          (sha256
-          (base32 "1zjxvkycg5xx605d4ark8gd10w4xni1wd10chmhv983dvyv875br"))))
+          (base32 "0pqgjfb55l27fnyzq6acq1zfc682lhklrpdlpjgjd0w17dca2zv3"))))
       (outputs '("out" "bba"))
       (build-system qt-build-system)
       (arguments
@@ -977,6 +976,16 @@ which allows one to install the M8 firmware on any Teensy.")
                                #$(this-package-native-input "prjtrellis")))
         #:phases
         #~(modify-phases %standard-phases
+            (add-after 'unpack 'unbundle-googletest
+              (lambda _
+                (substitute* "CMakeLists.txt"
+                  (("add_subdirectory\\(3rdparty\\/googletest.*")
+                   (string-append "find_package(GTest)\n"
+                                  "add_library(gtest_main ALIAS "
+                                  "GTest::gtest_main)\n"))
+                  (("\\$\\{CMAKE_SOURCE_DIR}/3rdparty/googletest.*")
+                   (string-append
+                    #$(this-package-native-input "googletest") "/include)")))))
             (add-after 'unpack 'unbundle-sanitizers-cmake
               (lambda _
                 (substitute* "CMakeLists.txt"
@@ -1014,22 +1023,21 @@ which allows one to install the M8 firmware on any Teensy.")
                             (string-append
                              "NPNR=" #$output "/bin/nextpnr-ecp5")))))))))
       (native-inputs
-       (list icestorm
+       (list apycula
+             icestorm
              iverilog
              googletest
              gzip
              prjbeyond-db
              `(,prjpeppercorn "db")
              prjtrellis
+             python-minimal-wrapper
              sanitizers-cmake
              yosys))
       (inputs
-       (list apycula
-             boost
-             corrosion
+       (list boost
              eigen
              pybind11
-             python
              qtbase-5
              qtwayland-5
              qtimgui))
