@@ -5498,6 +5498,41 @@ Transport Tycoon Deluxe.")
      (modify-inputs (package-native-inputs openttd-engine)
        (prepend openttd-opengfx openttd-openmsx openttd-opensfx)))))
 
+(define-public openttd-jgrpp
+  (package
+    (inherit openttd)
+    (name "openttd-jgrpp")
+    (version "0.67.1")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/JGRennison/OpenTTD-patches")
+             (commit (string-append "jgrpp-" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1f6d53w23kg82dd8hnr24b5ssfsz9vdlvf4hipbx78n1fmzirj8q"))))
+    (inputs (modify-inputs (package-inputs openttd)
+              (append sdl2 zstd harfbuzz)))
+    (arguments
+     (substitute-keyword-arguments (package-arguments openttd)
+       ((#:make-flags make-flags
+         #~(list))
+        ;; Adding `openttd_test' as a target is necessary to make tests work
+        #~(append #$make-flags
+                  '("all" "openttd_test")))))
+    (home-page "https://github.com/JGRennison/OpenTTD-patches")
+    (synopsis "OpenTTD with additional patches")
+    (description
+     "JGRPP is a collection of features and other modifications applied to OpenTTD.
+It's a separate version of the game which can be installed and played alongside
+the standard game, not a loadable mod (NewGRF, script, or so on).
+
+This is mainly intended to be used by players who are already familiar with the
+standard game and how to play it.  It is not aimed at beginner/novice players.
+Some features and settings are there for very experienced players and so may
+have a steep learning curve.")))
+
 (define openrct2-title-sequences
   (package
    (name "openrct2-title-sequences")
