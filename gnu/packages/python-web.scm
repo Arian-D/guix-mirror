@@ -371,6 +371,30 @@ and JSON.
 services.")
     (license license:expat)))
 
+(define-public python-copyparty
+  (package
+    (name "python-copyparty")
+    (version "1.19.20")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (pypi-uri "copyparty" version))
+       (sha256
+        (base32 "0d5c7hiyjfwygm3ddfmaybiildmwq6lf4lcam79mndzrri6mjhxd"))))
+    (build-system pyproject-build-system)
+    (propagated-inputs (list python-jinja2))
+    (native-inputs (list python-setuptools python-wheel))
+    (home-page "https://github.com/9001/copyparty")
+    (synopsis "Portable file server")
+    (arguments
+     (list #:phases #~(modify-phases %standard-phases
+                        (delete 'sanity-check))))
+    (description
+     "Portable file server with accelerated resumable uploads, deduplication,
+@code{WebDAV}, FTP, zeroconf, media indexer, video thumbnails, audio
+transcoding, and write-only folders.")
+    (license license:expat)))
+
 (define-public python-devpi-common
   (package
     (name "python-devpi-common")
