@@ -4958,6 +4958,28 @@ extra metadata.  Because HDF5 and MAT files might need to be read from
 untrusted sources, pickling is avoided in this package.")
       (license license:bsd-2))))
 
+(define-public python-prctl
+  (package
+    (name "python-prctl")
+    (version "1.8.1")
+    (source (origin
+              (method url-fetch)
+              (uri (pypi-uri "python-prctl" version))
+              (patches (search-patches "python-prctl-fix-tests.patch"))
+              (sha256
+                (base32
+                  "1kk7gv582w72spnz6agr0pz0hlpgchp3l7zxzzjarwfllwjrmjml"))))
+    (build-system pyproject-build-system)
+    (arguments '(#:test-backend 'custom #:test-flags '("test_prctl.py")))
+    (inputs (list libcap))
+    (native-inputs (list python-setuptools))
+    (supported-systems (filter target-linux? %supported-systems))
+    (home-page "https://pythonhosted.org/python-prctl")
+    (synopsis "Linux capabilities library")
+    (description "This package provides a Python library for controlling Linux
+capabilities and attributes, similar to the prctl syscall.")
+    (license license:gpl3+)))
+
 (define-public python-hjson
   ;; Using commit from master branch as the PyPI version does not contain
   ;; the hjson/tests/ directory.

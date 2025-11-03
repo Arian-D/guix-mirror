@@ -1,0 +1,22 @@
+diff --git a/test_prctl.py b/test_prctl.py
+index df84986..d994f45 100644
+--- a/test_prctl.py
++++ b/test_prctl.py
+@@ -20,7 +20,7 @@ except ImportError:
+     pass
+ 
+ curdir = os.path.dirname(__file__)
+-builddir = os.path.join(curdir, 'build', 'lib.%s-%s' % (distutils.util.get_platform(), sys.version[0:3]))
++builddir = os.path.join(curdir, 'build', 'lib.%s-%s' % (distutils.util.get_platform(), sys.implementation.cache_tag))
+ 
+ # Always run from the builddir
+ if not os.path.exists(builddir) or \
+@@ -216,7 +216,7 @@ class PrctlTest(unittest.TestCase):
+     def test_no_new_privs(self):
+         """Test the no_new_privs function"""
+         self.assertEqual(prctl.get_no_new_privs(), 0)
+-        if not (os.stat('/bin/ping').st_mode & stat.S_ISUID):
++        if not (os.path.exists('/bin/ping') and os.stat('/bin/ping').st_mode & stat.S_ISUID):
+            # Test doesn't work unless ping is setuid
+            return
+         pid = os.fork()
