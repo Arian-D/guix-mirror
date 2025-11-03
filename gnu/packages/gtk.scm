@@ -2871,6 +2871,43 @@ entire output.  It supports all Layer Shell features including popups and
 popovers.")
     (license license:expat)))
 
+(define-public gtk4-layer-shell
+  ;; Tests are broken on 1.2.0.
+  (let ((commit "c9b8546a9df45eab4e7d845762d09a2ebe131f40")
+        (revision "0"))
+    (package
+      (name "gtk4-layer-shell")
+      (version (git-version "1.2.0" revision commit))
+      (source (origin
+                (method git-fetch)
+                (uri (git-reference
+                      (url "https://github.com/wmww/gtk4-layer-shell")
+                      (commit commit)))
+                (file-name (git-file-name name version))
+                (sha256
+                  (base32
+                    "1wh8a4rh320bkaav60qqlwwh2z2z8agg4sa7w5p0ijbgbk3qgiay"))))
+      (build-system meson-build-system)
+      (arguments
+        (list #:configure-flags ''("-Dtests=true" "-Dsmoke-tests=false")
+              #:phases
+              #~(modify-phases %standard-phases
+                  (add-before 'check 'set-check-variables
+                    (lambda _
+                      ;; Otherwise, tests will try to use Zink and error.
+                      (setenv "GALLIUM_DRIVER" "llvmpipe"))))))
+      (inputs (list gtk wayland))
+      (native-inputs (list gobject-introspection pkg-config vala python-3))
+      (home-page "https://github.com/wmww/gtk-layer-shell")
+      (synopsis "GTK4 Library to create Wayland desktop components using the
+Layer Shell protocol")
+      (description "Layer Shell is a Wayland protocol for desktop shell
+components, such as panels, notifications and wallpapers.  It can be used to
+anchor windows to a corner or edge of the output, or stretch them across the
+entire output.  It supports all Layer Shell features including popups and
+popovers.")
+      (license license:expat))))
+
 (define-public goocanvas
   (package
     (name "goocanvas")
