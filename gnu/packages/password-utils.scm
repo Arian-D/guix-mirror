@@ -105,6 +105,7 @@
   #:use-module (gnu packages golang-web)
   #:use-module (gnu packages gtk)
   #:use-module (gnu packages guile)
+  #:use-module (gnu packages hare-xyz)
   #:use-module (gnu packages image)
   #:use-module (gnu packages kerberos)
   #:use-module (gnu packages libffi)
@@ -2110,3 +2111,30 @@ included @code{hiq} tool.  Upon request, the user is prompted to authorize
 access for that process to that specific secret.  Himitsu uses the Hare
 cryptographic library, which has not been audited.")
       (license license:gpl3))))
+
+(define-public hiprompt-gtk
+  (package
+    (name "hiprompt-gtk")
+    (version "0.9")
+    (source (origin
+              (method git-fetch)
+              (uri (git-reference
+                     (url "https://git.sr.ht/~sircmpwn/hiprompt-gtk")
+                     (commit version)))
+              (file-name (git-file-name name version))
+              (patches (search-patches "hiprompt-gtk-loosen-gtk-version.patch"))
+              (sha256
+                (base32
+                  "1iflkzfabq0h6kzrfwz28b93flbm9ks7n17dqc2ybkmfsrmc5j8r"))))
+    (build-system hare-build-system)
+    (arguments
+      (list #:tests? #f
+            #:make-flags #~(list (string-append "CC=" #$(cc-for-target)))))
+    (inputs (list himitsu hare-gi hare-adwaita hare-gtk4-layer-shell))
+    (native-inputs (list (list glib "bin") pkg-config))
+    (supported-systems %hare-supported-systems)
+    (home-page "https://git.sr.ht/~sircmpwn/hiprompt-gtk")
+    (synopsis "GTK prompter for Himitsu")
+    (description "This package provides a GTK prompter for Himitsu, used to
+request user consent for application access to stored secrets.")
+    (license license:gpl3)))

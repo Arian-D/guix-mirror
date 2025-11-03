@@ -1,0 +1,65 @@
+diff --git a/res/disclose.ui b/res/disclose.ui
+index 73b4e9b..b69260e 100644
+--- a/res/disclose.ui
++++ b/res/disclose.ui
+@@ -1,7 +1,7 @@
+ <?xml version='1.0' encoding='UTF-8'?>
+ <!-- Created with Cambalache 0.96.1 -->
+ <interface>
+-  <requires lib="gtk" version="4.18"/>
++  <requires lib="gtk" version="4.0"/>
+   <template class="DisclosePrompt" parent="GtkBox">
+     <property name="margin-bottom">20</property>
+     <property name="margin-end">50</property>
+diff --git a/res/remember.ui b/res/remember.ui
+index 5a65830..20cd413 100644
+--- a/res/remember.ui
++++ b/res/remember.ui
+@@ -1,7 +1,7 @@
+ <?xml version='1.0' encoding='UTF-8'?>
+ <!-- Created with Cambalache 0.96.1 -->
+ <interface>
+-  <requires lib="gtk" version="4.18"/>
++  <requires lib="gtk" version="4.0"/>
+   <template class="RememberSelect" parent="GtkBox">
+     <property name="halign">center</property>
+     <property name="orientation">vertical</property>
+diff --git a/res/unlock.ui b/res/unlock.ui
+index 76974b1..b4305bd 100644
+--- a/res/unlock.ui
++++ b/res/unlock.ui
+@@ -1,7 +1,7 @@
+ <?xml version='1.0' encoding='UTF-8'?>
+ <!-- Created with Cambalache 0.96.1 -->
+ <interface>
+-  <requires lib="gtk" version="4.18"/>
++  <requires lib="gtk" version="4.0"/>
+   <template class="UnlockPrompt" parent="GtkBox">
+     <property name="margin-bottom">20</property>
+     <property name="margin-end">50</property>
+diff --git a/res/update.ui b/res/update.ui
+index 7d8b042..60a69dc 100644
+--- a/res/update.ui
++++ b/res/update.ui
+@@ -1,7 +1,7 @@
+ <?xml version='1.0' encoding='UTF-8'?>
+ <!-- Created with Cambalache 0.96.1 -->
+ <interface>
+-  <requires lib="gtk" version="4.18"/>
++  <requires lib="gtk" version="4.0"/>
+   <template class="UpdatedKey" parent="GtkBox">
+     <property name="hexpand">True</property>
+     <child>
+diff --git a/res/window.ui b/res/window.ui
+index 91939b9..a43fb46 100644
+--- a/res/window.ui
++++ b/res/window.ui
+@@ -1,7 +1,7 @@
+ <?xml version='1.0' encoding='UTF-8'?>
+ <!-- Created with Cambalache 0.96.1 -->
+ <interface>
+-  <requires lib="gtk" version="4.18"/>
++  <requires lib="gtk" version="4.0"/>
+   <template class="PromptWindow" parent="GtkWindow">
+     <property name="decorated">False</property>
+     <property name="default-widget">proceed</property>
