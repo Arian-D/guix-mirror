@@ -274,7 +274,7 @@ seamlessly with your desktop environment.")
 (define-public snac2
   (package
     (name "snac")
-    (version "2.83")
+    (version "2.84")
     (source
      (origin
        (method git-fetch)
@@ -283,7 +283,7 @@ seamlessly with your desktop environment.")
              (commit version)))
        (file-name (git-file-name name version))
        (sha256
-        (base32 "0xh108p148mqlj1da05yrng0d82rw34n1i97cjzz7p606ll4j6p4"))))
+        (base32 "1grk7b9a04zb0ic62iy13qnkvzg2zvx585idj339iap5dla6xb5h"))))
     (build-system gnu-build-system)
     (inputs (list curl openssl))
     (arguments
