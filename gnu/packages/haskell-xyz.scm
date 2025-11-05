@@ -5518,6 +5518,27 @@ network services while abstracting over the use of SOCKS5 and TLS (via
 OpenSSL)")
     (license license:isc)))
 
+(define-public ghc-hosc
+  (package
+    (name "ghc-hosc")
+    ;; Stackage LTS version 0.19.1 depends on the deprecated data-binary-ieee754
+    ;; package
+    (version "0.21.1")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (hackage-uri "hosc" version))
+       (sha256
+        (base32 "1a01vp7d29503wa7sq0zy2az6zpyapjlmjszv50g2ykgb6as919v"))))
+    (build-system haskell-build-system)
+    (properties '((upstream-name . "hosc")))
+    (inputs (list ghc-blaze-builder ghc-network ghc-safe))
+    (home-page "https://rohandrape.net/?t=hosc")
+    (synopsis "Haskell Open Sound Control")
+    (description
+     "hosc implements a subset of the Open Sound Control byte protocol.")
+    (license license:gpl3)))
+
 (define-public ghc-hostname
   (package
     (name "ghc-hostname")
