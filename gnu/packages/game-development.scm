@@ -101,6 +101,7 @@
   #:use-module (gnu packages glib)
   #:use-module (gnu packages gnome)
   #:use-module (gnu packages gnunet)
+  #:use-module (gnu packages gperf)
   #:use-module (gnu packages graphics)
   #:use-module (gnu packages graphviz)
   #:use-module (gnu packages gtk)
@@ -109,6 +110,7 @@
   #:use-module (gnu packages icu4c)
   #:use-module (gnu packages image)
   #:use-module (gnu packages javascript)
+  #:use-module (gnu packages libffi)
   #:use-module (gnu packages linux)
   #:use-module (gnu packages lisp)
   #:use-module (gnu packages llvm)
@@ -121,6 +123,7 @@
   #:use-module (gnu packages ncurses)
   #:use-module (gnu packages networking)
   #:use-module (gnu packages pcre)
+  #:use-module (gnu packages perl)
   #:use-module (gnu packages pkg-config)
   #:use-module (gnu packages pretty-print)
   #:use-module (gnu packages pulseaudio)
@@ -4009,3 +4012,30 @@ simplicity of BASIC with the sophistication of a modern structured language,
 allowing you to write utilities and games, use sound and graphics, perform
 calculations and create complete applications.")
     (license license:zlib)))
+
+(define-public shlomif-cmake-modules
+  (let ((commit "2fa3e9be1a1df74ad0e10f0264bfa60e1e3a755c")
+        (revision "1"))
+    (package
+      (name "shlomif-cmake-modules")
+      (version (git-version "0.0.1" revision commit))
+      (source
+       (origin
+         (method git-fetch)
+         (uri (git-reference
+               (url "https://github.com/shlomif/shlomif-cmake-modules")
+               (commit commit)))
+         (file-name (git-file-name name version))
+         (sha256
+          (base32 "1755lvg1xxygsxnp6kyjw9m0nddcb19ivm8dy31hfiyr0rxakl9h"))))
+      (build-system copy-build-system)
+      (arguments
+       (list
+        #:install-plan
+        #~'(("shlomif-cmake-modules/" "share/cmake/Modules"))))
+      (home-page "https://github.com/shlomif/shlomif-cmake-modules")
+      (synopsis "CMake modules for Shlomi Fish's projects")
+      (description
+       "This repository contains CMake modules which are used across Shlomi Fish’s
+projects.  Currently there is only one - \"Shlomif_Common.cmake\".")
+      (license license:expat))))
