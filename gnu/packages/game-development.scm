@@ -4094,3 +4094,38 @@ have been extracted from Shlomi Fish´s projects.")
      "Black-hole Solver is a program that automatically solves layouts of Black Hole and
 similar variants of Card Solitaire such as Golf, and All in a Row.")
     (license license:expat)))
+
+(define-public freecell-solver
+  (package
+    (name "freecell-solver")
+    (version "6.14.0")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (string-append
+             "https://fc-solve.shlomifish.org/downloads/fc-solve/freecell-solver-"
+             version ".tar.xz"))
+       (sha256
+        (base32 "1p775imxqycpky3j3pa5whzqcxjbr3kv2z1d20hxbg12akc2a48x"))))
+    (build-system cmake-build-system)
+    (arguments
+     (list
+      #:configure-flags
+      #~(list "-DFCS_DISABLE_PATSOLVE=1" "-DFCS_WITH_TEST_SUITE=OFF")
+      #:tests? #f))
+    (native-inputs (list `(,glib "bin")
+                         gperf
+                         perl
+                         perl-moo
+                         perl-path-tiny
+                         perl-template-toolkit
+                         pkg-config
+                         python-cffi))
+    (inputs (list rinutils))
+    (home-page "https://fc-solve.shlomifish.org/")
+    (synopsis "Solver of various solitaire games")
+    (description
+     "Freecell Solver is a program that automatically solves layouts
+ of Freecell and similar variants of Card Solitaire such as Eight Off, Forecell,
+and Seahaven Towers, as well as Simple Simon boards.")
+    (license license:expat)))
