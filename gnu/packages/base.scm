@@ -335,6 +335,8 @@ differences.")
     (license gpl3+)
     (home-page "https://savannah.gnu.org/projects/patch/")))
 
+(define-public patch/pinned patch)
+
 (define-public diffutils
   (package
    (name "diffutils")
