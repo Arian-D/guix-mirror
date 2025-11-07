@@ -252,6 +252,52 @@ the leaves of a full binary tree.")
 single, maximized application.")
     (license license:expat)))
 
+(define-public dms-cli
+  (package
+    (name "dms-cli")
+    (version "0.4.1")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/AvengeMedia/danklinux")
+             (commit (string-append "v" version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0ndviln6ng52xjxnf8myjlr62xa9cqxh5kawqh30xnj1d6hd6pxc"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/AvengeMedia/danklinux/cmd/dms"
+      #:unpack-path "github.com/AvengeMedia/danklinux"
+      ;; when the whole library is tested - tests don't pass
+      ;; because they need internet connection
+      ;; #:test-subdirs
+      ;; #~(list "../../...")
+      #:install-source? #f))
+    (propagated-inputs (list go-golang-org-x-sys
+                             go-github-com-spf13-afero
+                             go-github-com-lucasb-eyer-go-colorful
+                             go-github-com-go-git-go-git-v6
+                             go-golang-org-x-exp
+                             go-github-com-yaslama-go-wayland
+                             go-github-com-stretchr-testify
+                             go-github-com-spf13-cobra
+                             go-github-com-godbus-dbus-v5
+                             go-github-com-charmbracelet-log
+                             go-github-com-charmbracelet-lipgloss
+                             go-github-com-charmbracelet-bubbletea
+                             go-github-com-charmbracelet-bubbles
+                             go-github-com-wifx-gonetworkmanager-v2))
+    (home-page "https://github.com/AvengeMedia/danklinux")
+    ;; for translators: do not translate dms and DankMaterialShell
+    (synopsis "Cli tool for DankMaterialShell")
+    (description
+     "This package provides a dms cli tool that manages DankMaterialShell -
+quickshell based modern desktop suite for Wayland compositors
+(such as Niri and Hyprland).")
+    (license license:expat)))
+
 (define-public herbstluftwm
   (package
     (name "herbstluftwm")
