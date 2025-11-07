@@ -8248,6 +8248,35 @@ it virtually free to implement mocks and testing over file system
 operations.")
     (license license:asl2.0)))
 
+(define-public go-github-com-go-git-go-billy-v6
+  (package
+    (name "go-github-com-go-git-go-billy-v6")
+    (version "6.0.0-20251103194943-ae9e5d5b5b37")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/go-git/go-billy")
+             (commit (go-version->git-ref version))))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "1pa4r00x98c0y5n2p22n5gnqdzziwfv0jw9ynnsg08l6grbynsyz"))))
+    (build-system go-build-system)
+    (arguments
+     (list
+      #:import-path "github.com/go-git/go-billy/v6"))
+    (propagated-inputs (list go-golang-org-x-sys
+                             go-github-com-stretchr-testify
+                             go-github-com-cyphar-filepath-securejoin))
+    (home-page "https://github.com/go-git/go-billy")
+    (synopsis "File system abstraction for Go")
+    (description
+     "Billy implements an interface based on the OS's standard library to
+develop applications without depending on the underlying storage.  This makes
+it virtually free to implement mocks and testing over file system
+operations.")
+    (license license:asl2.0)))
+
 (define-public go-github-com-go-git-go-git-fixtures-v4
   (package
     (name "go-github-com-go-git-go-git-fixtures-v4")
