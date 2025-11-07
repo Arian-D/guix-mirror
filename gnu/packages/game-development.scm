@@ -4070,3 +4070,27 @@ projects.  Currently there is only one - \"Shlomif_Common.cmake\".")
 functions that are expected to work on Unix-like systems and MS Windows that
 have been extracted from Shlomi Fish´s projects.")
     (license license:expat)))
+
+(define-public black-hole-solver
+  (package
+    (name "black-hole-solver")
+    (version "1.14.0")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (string-append
+             "https://fc-solve.shlomifish.org/downloads/fc-solve/black-hole-solver-"
+             version ".tar.xz"))
+       (sha256
+        (base32 "1h2panbi4jkcijyknyxi74fkgd0jgjmp1mhg155hy5mv7l4vsisw"))))
+    (build-system cmake-build-system)
+    (arguments
+     '(#:tests? #f))
+    (native-inputs (list `(,glib "bin") perl perl-path-tiny pkg-config python))
+    (inputs (list rinutils))
+    (home-page "https://fc-solve.shlomifish.org/")
+    (synopsis "Solver of various solitaire games")
+    (description
+     "Black-hole Solver is a program that automatically solves layouts of Black Hole and
+similar variants of Card Solitaire such as Golf, and All in a Row.")
+    (license license:expat)))
