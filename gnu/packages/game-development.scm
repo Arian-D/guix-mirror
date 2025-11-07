@@ -4039,3 +4039,34 @@ calculations and create complete applications.")
        "This repository contains CMake modules which are used across Shlomi Fish’s
 projects.  Currently there is only one - \"Shlomif_Common.cmake\".")
       (license license:expat))))
+
+(define-public rinutils
+  (package
+    (name "rinutils")
+    (version "0.10.3")
+    (source
+     (origin
+       (method git-fetch)
+       (uri (git-reference
+             (url "https://github.com/shlomif/rinutils")
+             (commit version)))
+       (file-name (git-file-name name version))
+       (sha256
+        (base32 "0iziwblw3jnvj31pis86x5lvykywfsx6w7a4019zn34p1i4id8js"))))
+    (build-system cmake-build-system)
+    (arguments
+     (list
+      #:configure-flags
+      #~(list (string-append "-DCMAKE_MODULE_PATH="
+                             #+shlomif-cmake-modules "/share/cmake/Modules")
+              (string-append "-DSHLOMIF_SYSTEM_INSTALL_DIR="
+                             #+shlomif-cmake-modules "/share/cmake/Modules"))
+      #:tests? #f)) ;No tests
+    (native-inputs (list shlomif-cmake-modules pkg-config perl))
+    (home-page "https://github.com/shlomif/rinutils")
+    (synopsis "Collection of C headers")
+    (description
+     "Rinutils is a set of C headers containing macros and static
+functions that are expected to work on Unix-like systems and MS Windows that
+have been extracted from Shlomi Fish´s projects.")
+    (license license:expat)))
