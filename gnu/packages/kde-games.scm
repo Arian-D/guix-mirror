@@ -35,6 +35,7 @@
   #:use-module (gnu packages bash)
   #:use-module (gnu packages compression)
   #:use-module (gnu packages games)
+  #:use-module (gnu packages game-development)
   #:use-module (gnu packages gl)
   #:use-module ((gnu packages freedesktop) #:select (shared-mime-info))
   #:use-module (gnu packages kde-frameworks)
@@ -1837,6 +1838,56 @@ This package is part of the KDE games module.")
 @item ability to control the program via a D-Bus interface
 @end itemize")
     (license license:gpl2+)))
+
+(define-public kpat
+  (package
+    (name "kpat")
+    (version "25.08.2")
+    (source
+     (origin
+       (method url-fetch)
+       (uri (string-append "mirror://kde/stable/release-service/" version
+                           "/src/kpat-" version ".tar.xz"))
+       (sha256
+        (base32 "15hdyqqqmlbfhawwq2vyyl9ywln0317zxnramhnb2p4j1ms0bh3s"))))
+    (build-system qt-build-system)
+    (arguments
+     (list #:qtbase qtbase
+           #:tests? #f))
+    (native-inputs
+     (list extra-cmake-modules kdoctools))
+    (inputs
+     (list black-hole-solver
+           freecell-solver
+           kcompletion
+           kconfig
+           kconfigwidgets
+           kcoreaddons
+           kcrash
+           kdbusaddons
+           kguiaddons
+           ki18n
+           kio
+           knewstuff
+           kwidgetsaddons
+           kxmlgui
+           libkdegames
+           qtdeclarative
+           qtsvg
+           qtwayland
+           shared-mime-info))
+    (home-page "https://apps.kde.org/kpat/")
+    (synopsis "Patience solitaire game")
+    (description "KPat (aka KPatience) is a relaxing card sorting game.
+To win the game a player has to arrange a single deck of cards in certain order
+amongst each other.
+
+This package is part of the KDE games module.")
+    (license
+     (list license:gpl2+
+           license:fdl1.2+
+           (license:non-copyleft
+            "https://invent.kde.org/games/kpat/-/blob/master/COPYING")))))
 
 (define-public kde-games
   (package
